@@ -29,9 +29,10 @@ dotnet run --project src/PaceLaps.Agent.Console -- spike16 --part monitor
 dotnet run --project src/PaceLaps.Agent.Console -- spike16 --part send
 dotnet run --project src/PaceLaps.Agent.Console -- spike16 --part soak
 dotnet run --project src/PaceLaps.Agent.Console -- spike16 --part driving
+dotnet run --project src/PaceLaps.Agent.Console -- spike17
 ```
 
-Operator steps: `docs/spike-procedures.md`. Logs: `docs/spike-logs/spike-<n>-<utc-date-time>Z-<runid>.jsonl`. Runner code: `src/PaceLaps.Agent.Console/Spikes/`. Guided spikes (3, 9, 12, 13, 14) read their steps from `src/PaceLaps.Agent.Console/Spikes/spike<n>-steps.json`. Spike 5 also writes a recording to `docs/recordings/`.
+Operator steps: `docs/spike-procedures.md`. Logs: `docs/spike-logs/spike-<n>-<utc-date-time>Z-<runid>.jsonl`. Runner code: `src/PaceLaps.Agent.Console/Spikes/`. Guided spikes (3, 9, 12, 13, 14, 17) read their steps from `src/PaceLaps.Agent.Console/Spikes/spike<n>-steps.json`. Spike 5 also writes a recording to `docs/recordings/`.
 
 ## Entries
 

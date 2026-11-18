@@ -41,6 +41,7 @@ internal static class Program
           spike12                              Harmless command for the typed self-test (guided).
           spike13                              Caution without the AI pace car (guided).
           spike14 --car YOURCAR [--auto]       Crew Chief and spotter reactions (guided; --auto while you drive).
+          spike17                              What !advance does in each phase (guided).
           spike15 [--reps 2] [--settle 400]    Chat Enter reliability and chat readback (after the acceptance run).
           calibrate-record [--laps 5] [--out FILE]
                                                Race control's lap start calibration (development): records every car's
@@ -173,6 +174,7 @@ internal static class Program
                 "spike11" => await Spike8And11Identity.RunSpike11Async(env),
                 "spike12" => await GuidedRunner.RunAsync(env, 12, "spike12-steps.json"),
                 "spike13" => await GuidedRunner.RunAsync(env, 13, "spike13-steps.json"),
+                "spike17" => await GuidedRunner.RunAsync(env, 17, "spike17-steps.json"),
                 "spike14" => await GuidedRunner.RunAsync(env, 14, "spike14-steps.json"),
                 "spike15" => await Spike15ChatEnter.RunAsync(env),
                 "spike16" => await Spike16Background.RunAsync(env),

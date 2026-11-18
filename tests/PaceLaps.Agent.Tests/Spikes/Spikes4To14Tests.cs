@@ -13,6 +13,7 @@ public sealed class GuidedStepFileTests
     [InlineData("spike12-steps.json")]
     [InlineData("spike13-steps.json")]
     [InlineData("spike14-steps.json")]
+    [InlineData("spike17-steps.json")]
     public void Every_shipped_steps_file_loads_by_bare_name(string file)
     {
         var plan = GuidedSteps.Load(file);

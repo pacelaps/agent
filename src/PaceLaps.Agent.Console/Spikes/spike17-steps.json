@@ -1,0 +1,41 @@
+{
+  // Spike 17: what !advance does in each phase, before it becomes a race control command (iRacing lists "advance"
+  // in !help, spike 3). Host an AI session with all three phases: practice, qualifying and race, each a few minutes long.
+  // The log has every change of SessionNum and SessionState, so we see which phase each !advance moved to.
+  "about": "One !advance per phase: practice, qualifying, the race before the start, and the running race. Watch where the session goes each time.",
+  "steps": [
+    {
+      "id": "advance_practice",
+      "command": "!advance",
+      "when": "Practice, after the AI cars are on track.",
+      "observe": "Does the session move to qualifying at once? What does iRacing print in the chat?",
+      "watchSeconds": 60
+    },
+    {
+      "id": "advance_qualify",
+      "command": "!advance",
+      "when": "Qualifying, while AI cars are on a timed lap.",
+      "observe": "Does qualifying end at once, or after the current laps? Does the race grid follow qualifying?",
+      "watchSeconds": 90
+    },
+    {
+      "id": "advance_race_grid",
+      "command": "!advance",
+      "when": "Race, while the field is still gridding or on the pace lap (before the green flag).",
+      "observe": "Does it start the race, skip the pace lap, or do nothing?",
+      "watchSeconds": 90
+    },
+    {
+      "id": "advance_race_running",
+      "command": "!advance",
+      "when": "Race, after the green flag, with a few laps run.",
+      "observe": "Does the race end (checkered flag, cool down), or does nothing happen?",
+      "watchSeconds": 120,
+      "optional": true
+    }
+  ],
+  "finalQuestions": [
+    "Did each !advance do what you expected? Write what surprised you.",
+    "Did iRacing print anything in the chat for !advance (and for whom)?"
+  ]
+}

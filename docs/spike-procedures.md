@@ -272,6 +272,21 @@ dotnet run --project src/PaceLaps.Agent.Console -- spike16 --part driving
    - It sends 10 more lines (the five forms twice) while you drive.
    - After the two beeps, stop in a safe place. Answer which numbers did not appear, and whether anything disturbed driving.
 
+## Spike 17: what !advance does (added 2026-11-18, about 20 minutes)
+
+iRacing lists `!advance` in `!help`. Before race control offers it as a command, this spike records what it does in each phase. Every change of the session number and state goes into the log.
+
+1. Host an AI session with practice, qualifying and race, each a few minutes long (for example practice 10 min, qualifying 10 min, race 10 laps). You are the host. Spectate or sit in the garage.
+2. Run:
+   ```
+   dotnet run --project src/PaceLaps.Agent.Console -- spike17
+   ```
+3. **advance_practice:** during practice, once the AI cars are on track, press Enter to send `!advance`. Watch for 60 seconds: does the session move to qualifying?
+4. **advance_qualify:** during qualifying, while AI cars are on a timed lap. Does qualifying end at once or after the current laps?
+5. **advance_race_grid:** when the race is gridding or on the pace lap, before the green flag. Does it start the race, skip the pace lap, or do nothing?
+6. **advance_race_running (optional):** after the green flag and a few laps. Does the race end?
+7. Answer the final questions: what surprised you, and what iRacing printed in the chat.
+
 ## After a run
 
 Tell the developer which spikes you ran. The logs are in `docs/spike-logs/`; you do not need to send anything else. A rolling diagnostic log is also written to `%LOCALAPPDATA%\PaceLaps\Agent\logs`.
