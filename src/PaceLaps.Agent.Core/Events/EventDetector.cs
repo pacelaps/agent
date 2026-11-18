@@ -25,7 +25,7 @@ public sealed class EventDetector
         var events = new List<DetectedEvent>();
 
         var identity = new SessionChangeData(session.LeagueId, session.SeasonId, session.SessionId, session.SubSessionId,
-            Math.Max(0, frame.SessionNum), session.SessionType);
+            Math.Max(0, frame.SessionNum), session.TypeOf(frame.SessionNum));
         if (_identity is not null && _identity != identity)
         {
             events.Add(new DetectedEvent(EventType.SessionChange, identity));

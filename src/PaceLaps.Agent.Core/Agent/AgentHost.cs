@@ -377,7 +377,9 @@ public sealed class AgentHost : IStatusSink
             });
         }
 
-        if (state != AgentState.Active || _sim.Session is not { } session || _sim.Frame is not { } frame)
+        // After iRacing closed, the last session and frame stay: sending them on would keep the session alive on the
+        // server (sim check 2026-11-18).
+        if (state != AgentState.Active || !_sim.IsConnected || _sim.Session is not { } session || _sim.Frame is not { } frame)
         {
             return;
         }
@@ -449,7 +451,7 @@ public sealed class AgentHost : IStatusSink
         }
 
         var copy = LocalFailsafeCopies.Held;
-        return session.SessionType switch
+        return session.TypeOf(frame.SessionNum) switch
         {
             "Race" => true,
             var t when t.Contains("Practice", StringComparison.OrdinalIgnoreCase) => copy?.ArmPractice == true,

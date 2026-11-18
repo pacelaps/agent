@@ -145,7 +145,7 @@ public sealed class SelfTestRunner
             return Done(false);
         }
 
-        identity = new SessionIdentity(leagueId, session.SeasonId, session.SessionId, session.SubSessionId, frame.SessionNum, session.SessionType);
+        identity = new SessionIdentity(leagueId, session.SeasonId, session.SessionId, session.SubSessionId, frame.SessionNum, session.TypeOf(frame.SessionNum));
         SessionCheck check;
         try
         {
@@ -170,7 +170,7 @@ public sealed class SelfTestRunner
         Add(steps, new SelfTestStep(2, "session identity", true,
             $"league {leagueId}{(session.LeagueId <= 0 ? " (selected by the operator)" : "")}, " +
             (noIds ? "no iRacing session ids (hosted AI session)" : $"sub-session {session.SubSessionId}") +
-            $", session {frame.SessionNum} {session.SessionType}"));
+            $", session {frame.SessionNum} {session.TypeOf(frame.SessionNum)}"));
 
         // 3. Server reachable, clock offset measured.
         var answered = 0;

@@ -80,6 +80,20 @@ public sealed class SnapshotBuilderTests
     }
 
     [Fact]
+    public void The_type_is_that_of_the_frames_session_number()
+    {
+        // At a change of session the frame has the new number before the session info's current session follows.
+        var session = SimFixtures.Session(type: "Open Qualify") with
+        {
+            SessionTypes = new Dictionary<int, string> { [0] = "Practice", [1] = "Open Qualify", [2] = "Race" },
+        };
+
+        Assert.Equal("Race", SnapshotBuilder.Build("a", 1, T, session, SimFixtures.Frame(sessionNum: 2)).Session.Type);
+        Assert.Equal("Open Qualify", SnapshotBuilder.Build("a", 1, T, session with { SessionTypes = new Dictionary<int, string>() },
+            SimFixtures.Frame(sessionNum: 2)).Session.Type);
+    }
+
+    [Fact]
     public void The_layout_being_raced_goes_with_the_snapshot_for_race_controls_track_map()
     {
         var session = SimFixtures.Session() with

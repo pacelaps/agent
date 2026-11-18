@@ -22,7 +22,7 @@ public static class SnapshotBuilder
             SessionId = Math.Max(0, session.SessionId),
             SubSessionId = Math.Max(0, session.SubSessionId),
             Num = Math.Max(0, frame.SessionNum),
-            Type = session.SessionType,
+            Type = session.TypeOf(frame.SessionNum),
             State = SimValues.SessionStateName(frame.SessionState),
             TimeSec = Math.Round(Math.Max(0, frame.SessionTime), 3),
             Flags = FlagNormalizer.Normalize(frame.SessionFlags, frame.SessionState),

@@ -67,9 +67,19 @@ public sealed record SimSession
     /// <summary>Each session's results as iRacing has them (race control's results, spec-feedback 42).</summary>
     public IReadOnlyList<SimSessionResults> Results { get; init; } = [];
 
+    /// <summary>Each session number's type, from iRacing's list of the event's sessions.</summary>
+    public IReadOnlyDictionary<int, string> SessionTypes { get; init; } = new Dictionary<int, string>();
+
     public SimCar? CarByIdx(int idx) => Cars.FirstOrDefault(c => c.CarIdx == idx);
 
     public SimCar? CarByNumber(string number) => Cars.FirstOrDefault(c => c.Number == number && !c.IsSpectator);
+
+    /// <summary>
+    /// The type of session <paramref name="num"/>, the frame's number. At a change of session the frame has the new
+    /// number at once and the session info's current session follows a moment later, so <see cref="SessionType"/> is
+    /// still the previous one (sim check 2026-11-18).
+    /// </summary>
+    public string TypeOf(int num) => SessionTypes.TryGetValue(num, out var type) ? type : SessionType;
 }
 
 /// <summary>Live per-car values from telemetry. Lap times in seconds, -1 while iRacing has none.</summary>

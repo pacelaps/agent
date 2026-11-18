@@ -349,6 +349,21 @@ public sealed class AgentHostTests
     }
 
     [Fact]
+    public async Task After_iracing_closed_the_last_frame_is_not_sent_on()
+    {
+        // The connection keeps the last session and frame; the server took them for a live session (sim check 2026-11-18).
+        await Activate();
+        _server.Sent.Clear();
+        _sim.IsConnected = false;
+
+        Ticks(15);
+
+        Assert.Empty(_server.SentOf<SnapshotMessage>());
+        Assert.Empty(_server.SentOf<AgentEventMessage>());
+        Assert.All(_server.SentOf<HeartbeatMessage>(), h => Assert.False(h.InSession));
+    }
+
+    [Fact]
     public async Task The_operator_selected_league_is_reported_in_snapshots()
     {
         var host = new AgentHost(new AgentHostOptions { AgentId = "a", AgentVersion = "v", SelfTest = new() { LeagueOverride = 4242 } }, _sim, _server,
