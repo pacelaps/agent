@@ -509,6 +509,21 @@ Record for every run: date, iRacing build/version, agent build (git commit), win
   - The operator saw iRacing come to the front only for the self-test, and driving was not disturbed.
   - **Log:** `docs/poc-logs/posted-chat-check-20261031.txt` (the tray app's log from its start to Sleep).
 
+## Spike 17: What does `!advance` do in each phase? (added 2026-11-18)
+
+- **Test:** In a hosted AI session (practice, qualifying, race), send one `!advance` per phase: in practice, in qualifying, in the race before the start, and in the running race. Log every change of the session number and state.
+- **Pass criteria:** What `!advance` does in each phase is known, so race control can offer it or not.
+
+- **Result:** pass (documented). The runner recorded "partial" because two of the four steps changed nothing; that is the finding.
+- **Date / iRacing build / agent build:** 2026-11-20 11:17 UTC / 2026.11.02.01 / 0.13.0+78a337d
+- **Setup:** Hosted AI session with three sessions (0 Practice, 1 Open Qualify, 2 Race), 21 AI cars, the operator as session admin.
+- **Notes:**
+  - **Practice and qualifying:** the session ends at once. `SessionState` goes to `checkered` and the checkered flag shows within 0.4 s of the line, `coolDown` follows 10 s later, and the next session starts 20 s after the line (`SessionNum` + 1, session time from 0). Practice went straight into qualifying as `racing`; qualifying into the race as `getInCar`, followed by the race's usual 300 s before warm-up and the parade lap.
+  - **Race (the last session):** no effect, neither on the pace lap nor while racing. iRacing answered in the chat "No next session to advance to" (operator). Telemetry did not change.
+  - The agent cannot read that chat answer. Telemetry shows the effect: `checkered` within a second.
+- **Logs:** `docs/spike-logs/spike-17-20261120-111717Z-bdcd.jsonl`
+- **Consequence (proposed, for the specification):** `!advance` can become a command that ends the current session and moves to the next one. It is offered only while the event has a later session (the session info lists them), so never in the last race. It is verified by `SessionState` reaching `checkered` within 2 s. It is not idempotent: a repeat would skip the next session too, so it is never sent again after a reconnect, and race control confirms it with a hold. It needs `advance` in the command contract and catalogue first.
+
 ## Lap times check: what iRacing's timing data looks like (added 2026-11-02)
 
 For race control's lap times card. Runner: console
