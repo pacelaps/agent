@@ -72,6 +72,21 @@
           "type": "number",
           "minimum": 0
         },
+        "next": {
+          "description": "Optional (spec-feedback 61, newer agents): the event's next session from iRacing's session list, or null in the last session. Race control offers advance only when this is present.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["num", "type"],
+              "additionalProperties": false,
+              "properties": {
+                "num": { "type": "integer", "minimum": 1 },
+                "type": { "type": "string" }
+              }
+            }
+          ]
+        },
         "track": {
           "type": "object",
           "description": "The layout being raced, from the session info's WeekendInfo (agent 0.8 and newer; absent when the agent cannot tell). id is iRacing's TrackID, one per layout, the key for race control's track maps.",

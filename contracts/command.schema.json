@@ -44,9 +44,10 @@
         "remove",
         "announce",
         "replay_jump",
-        "replay_live"
+        "replay_live",
+        "advance"
       ],
-      "description": "replay_jump and replay_live are view commands (race control's incident review, spec-feedback 41): the server sends them to one agent a steward chose, executor or not; an active agent runs them whatever its executor role, without the epoch check. They change only that PC's view: per-car telemetry stays live during a replay (2026-11-03)."
+      "description": "advance (spec-feedback 61) ends the session fromSession and moves the event to its next session (iRacing's !advance, spike 17); the agent sends it only while the sim is in fromSession and a later session exists, so it is idempotent. replay_jump and replay_live are view commands (race control's incident review, spec-feedback 41): the server sends them to one agent a steward chose, executor or not; an active agent runs them whatever its executor role, without the epoch check. They change only that PC's view: per-car telemetry stays live during a replay (2026-11-03)."
     },
     "params": {
       "type": "object"
@@ -107,6 +108,32 @@
       "then": {
         "properties": {
           "params": {
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "advance"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "required": [
+              "fromSession"
+            ],
+            "properties": {
+              "fromSession": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The iRacing session number to end (the snapshot's session.num). The agent refuses the command when the sim is no longer in this session, so a resend never skips a second session."
+              }
+            },
             "additionalProperties": false
           }
         }

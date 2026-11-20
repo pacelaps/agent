@@ -119,6 +119,16 @@
             "$ref": "message.schema.json"
           }
         },
+        "points": {
+          "description": "Optional: the driver's penalty points (spec-feedback 49), only for a car's device and only when the league gives points: the total since the league's start date and its limit (null: none). Never another driver's.",
+          "type": "object",
+          "required": ["total", "limit"],
+          "additionalProperties": false,
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "limit": { "type": ["integer", "null"], "minimum": 1 }
+          }
+        },
         "target": {
           "oneOf": [
             {
@@ -137,7 +147,20 @@
             }
           ]
         },
-        "race": {
+        "driver": {
+        "description": "Optional (spec-feedback 56): the driver this screen belongs to, by iRacing customer id. Such a screen follows its driver to whichever league's session they are in; the snapshot's channels change with it. Null for a screen joined with league and car number, and for a spectator.",
+        "oneOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["custId"],
+            "properties": {
+              "custId": { "type": "integer", "minimum": 1 }
+            }
+          }
+        ]
+      },
+      "race": {
           "description": "The race state for the first draw (raceState); null without telemetry. Optional: older servers send none.",
           "oneOf": [
             {
@@ -147,7 +170,26 @@
               "$ref": "#/$defs/raceState"
             }
           ]
-        }
+        },
+      "league": {
+        "description": "Optional (spec-feedback 60): the league's branding for the device's pages. The logo is a WebP image's address (it changes when the logo does) with its size in pixels; the accent colour with black or white text that reads on it; logoOnOverlays: the league shows its logo next to the calls in overlays. Null while the screen waits for a league. Accent and logo never change a call's colours. A settings.changed on the league's devices channel means: ask for the state again.",
+        "oneOf": [
+          { "type": "null" },
+          {
+            "type": "object",
+            "required": ["name", "logo", "accent", "logoOnOverlays"],
+            "properties": {
+              "name": { "type": "string" },
+              "logo": { "type": ["string", "null"], "format": "uri" },
+              "logoWidth": { "type": ["integer", "null"], "minimum": 1 },
+              "logoHeight": { "type": ["integer", "null"], "minimum": 1 },
+              "accent": { "type": ["string", "null"], "pattern": "^#[0-9a-f]{6}$" },
+              "accentText": { "type": ["string", "null"], "enum": ["#000000", "#ffffff", null] },
+              "logoOnOverlays": { "type": "boolean" }
+            }
+          }
+        ]
+      }
       }
     },
     "shownReport": {

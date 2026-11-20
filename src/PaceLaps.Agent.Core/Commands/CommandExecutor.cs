@@ -270,6 +270,12 @@ public sealed class CommandExecutor
             return;
         }
 
+        if (before is not null && CommandVerifier.Refused(rendered, _sim.Session, before) is { } refused)
+        {
+            Result(command.Id, CommandOutcome.Failed, Join(refused, late));
+            return;
+        }
+
         var channels = _readiness();
         string channel;
         string? failure = null;

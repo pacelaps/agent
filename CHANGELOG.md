@@ -7,6 +7,9 @@ heading is `## <version> – <yyyy-mm-dd>`; `scripts/upload-downloads.ps1` publi
 ## Unreleased
 
 - Less load on the server: while another agent runs race control, this one sends the sim's state every 2 seconds instead of twice a second. It switches back at once if it takes over.
+- Race control can end practice or qualifying and start the next session. The agent does it only while the sim is still in that session, so it never skips one.
+- After you leave the session in iRacing, the agent stops sending its last state, so race control can close the session on its own.
+- A new session shows its own type right away (qualifying was briefly reported as practice).
 
 ## 0.13.0 – 2026-11-10
 

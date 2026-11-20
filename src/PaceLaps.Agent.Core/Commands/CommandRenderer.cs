@@ -20,8 +20,9 @@ public sealed record ReplayTarget(int SessionNum, double SessionTimeSec, string?
 /// <param name="IdempotentByCatalogue">The catalogue's idempotent flag for this type.</param>
 /// <param name="SyntaxConfirmed">True when the chat syntax was confirmed in the sim (spike 3).</param>
 /// <param name="Car">The target car number, for commands that name one.</param>
+/// <param name="FromSession">advance: the iRacing session number it ends (spec-feedback 61).</param>
 public sealed record RenderedCommand(string Type, string? ChatText, ChannelOptions Channels, bool IdempotentByCatalogue,
-    bool SyntaxConfirmed, ReplayTarget? Replay = null, string? Car = null);
+    bool SyntaxConfirmed, ReplayTarget? Replay = null, string? Car = null, int? FromSession = null);
 
 public sealed record RenderResult(RenderedCommand? Command, string? Error)
 {
@@ -68,7 +69,7 @@ public sealed partial class CommandRenderer
     {
         "yellow", "pit_close", "pit_open", "restart_single", "restart_double", "clear_all", "clear",
         "pace_laps_set", "pace_laps_add", "black_flag", "wave_by", "eol", "dq", "remove", "announce", "replay_jump",
-        "replay_live",
+        "replay_live", "advance",
     };
 
     /// <summary>
@@ -120,6 +121,7 @@ public sealed partial class CommandRenderer
                 "announce" => Announce(p),
                 "replay_jump" => Replay(p),
                 "replay_live" => ReplayLive(p),
+                "advance" => Advance(p),
                 _ => RenderResult.Fail($"unknown command type '{type}'"),
             };
         }
@@ -168,6 +170,23 @@ public sealed partial class CommandRenderer
         }
 
         return Ok(new RenderedCommand(type, line, ChannelOptions.TypedOnly, idempotent, confirmed, Car: car));
+    }
+
+    /// <summary>
+    /// Ends session fromSession (spec-feedback 61, spike 17). Idempotent through fromSession: the executor sends it only while
+    /// the sim is still in that session (CommandVerifier). Typed only: no league keeps a macro for it.
+    /// </summary>
+    private RenderResult Advance(Params p)
+    {
+        p.AllowOnly("fromSession");
+        var from = p.RequiredInt("fromSession");
+        if (from < 0)
+        {
+            throw new InvalidParameterException("fromSession must be 0 or more");
+        }
+
+        return Ok(new RenderedCommand("advance", "!advance", ChannelOptions.TypedOnly, IdempotentByCatalogue: true, SyntaxConfirmed: true,
+            FromSession: from));
     }
 
     private RenderResult PaceLaps(Params p, string type, bool add)

@@ -1,0 +1,7 @@
+{
+  "v": 1, "agentId": "agt_01", "seq": 1044, "capturedAt": "2026-11-20T19:20:00.100Z",
+  "session": { "leagueId": 12345, "seasonId": 6789, "sessionId": 111, "subSessionId": 222,
+               "num": 0, "type": "Practice", "state": "Racing", "timeSec": 512.4, "flags": ["green"],
+               "next": { "num": 1, "type": "Open Qualify" } },
+  "cars": []
+}

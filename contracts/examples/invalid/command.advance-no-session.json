@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "id": "cmd_906",
+  "epoch": 7,
+  "idempotent": true,
+  "issuedAt": "2026-11-20T19:20:00.000Z",
+  "issuedBy": "steward:12",
+  "type": "advance",
+  "params": {}
+}

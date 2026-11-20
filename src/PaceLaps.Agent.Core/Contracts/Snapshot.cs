@@ -34,6 +34,9 @@ public sealed record SnapshotSession
     /// <summary>A timed session's time (race control's header); left out when not limited by time.</summary>
     public SnapshotTime? Time { get; init; }
 
+    /// <summary>The event's next session (spec-feedback 61: race control offers advance); left out in the last session.</summary>
+    public SnapshotNextSession? Next { get; init; }
+
     /// <summary>The weather now (race control's weather card); left out when the sim does not report it.</summary>
     public SnapshotWeather? Weather { get; init; }
 
@@ -55,6 +58,8 @@ public sealed record SnapshotClass
 public sealed record SnapshotLaps(int Total, int Remaining);
 
 public sealed record SnapshotTime(double TotalSec, double RemainingSec);
+
+public sealed record SnapshotNextSession(int Num, string Type);
 
 public sealed record SnapshotWeather
 {

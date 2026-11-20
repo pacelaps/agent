@@ -38,6 +38,8 @@ public static class SnapshotBuilder
                 : null,
             Laps = Laps(frame.Length),
             Time = Time(frame.Length),
+            Next = session.SessionTypes.Where(s => s.Key > frame.SessionNum).OrderBy(s => s.Key)
+                .Select(s => new SnapshotNextSession(s.Key, s.Value)).FirstOrDefault(),
             Weather = Weather(frame.Weather),
             Classes = Classes(session.Cars),
         },

@@ -41,6 +41,10 @@ public static class CommandVerifier
                 return new VerificationPlan($"#{command.Car} at end of line", QuickTimeout, f => CarHas(f, s => (s.PaceFlags & SimValues.PaceEndOfLine) != 0));
             case "restart_single" when FlagNormalizer.IsCaution(before.SessionFlags):
                 return new VerificationPlan("pace mode single file restart", RestartTimeout, f => f.PaceMode == SimValues.PaceModeSingleFileRestart);
+            case "advance" when command.FromSession is { } from:
+                // Spike 17: checkered within 0.4 s of the line, the next session 20 s later.
+                return new VerificationPlan($"session {from} ended", QuickTimeout,
+                    f => f.SessionNum > from || (f.SessionNum == from && f.SessionState >= SimValues.StateCheckered));
             case "restart_double" when FlagNormalizer.IsCaution(before.SessionFlags):
                 return new VerificationPlan("pace mode double file restart", RestartTimeout, f => f.PaceMode == SimValues.PaceModeDoubleFileRestart);
             default:
@@ -52,6 +56,22 @@ public static class CommandVerifier
     /// A command whose effect is already in place and that the catalogue marks idempotent is not sent again:
     /// yellow "only throws if not already active".
     /// </summary>
-    public static string? AlreadyInEffect(RenderedCommand command, SimFrame now) =>
-        command.Type == "yellow" && FlagNormalizer.IsCaution(now.SessionFlags) ? "caution already active, not thrown again" : null;
+    public static string? AlreadyInEffect(RenderedCommand command, SimFrame now) => command switch
+    {
+        { Type: "yellow" } when FlagNormalizer.IsCaution(now.SessionFlags) => "caution already active, not thrown again",
+        // advance names the session it ends: once the sim is past it (or it is ending), sending again would skip the next.
+        { Type: "advance", FromSession: { } from } when now.SessionNum > from => $"already past session {from}, not advanced again",
+        { Type: "advance", FromSession: { } from } when now.SessionNum == from && now.SessionState >= SimValues.StateCheckered
+            => $"session {from} is already ending, not advanced again",
+        _ => null,
+    };
+
+    /// <summary>Why a command must not be sent now, or null. advance: only from the session it names, and only to a later one.</summary>
+    public static string? Refused(RenderedCommand command, SimSession? session, SimFrame now) => command switch
+    {
+        { Type: "advance", FromSession: { } from } when now.SessionNum < from => $"the sim is in session {now.SessionNum}, not {from}",
+        { Type: "advance" } when session is null || !session.SessionTypes.Keys.Any(n => n > now.SessionNum)
+            => "no later session to advance to",
+        _ => null,
+    };
 }

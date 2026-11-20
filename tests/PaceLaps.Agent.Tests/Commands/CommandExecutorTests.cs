@@ -98,6 +98,54 @@ public sealed class CommandExecutorTests
         }
     }
 
+    private static readonly Dictionary<int, string> ThreeSessions = new() { [0] = "Practice", [1] = "Open Qualify", [2] = "Race" };
+
+    [Fact]
+    public async Task Advance_is_typed_and_verified_by_the_checkered_state()
+    {
+        // Spike 17: the session gets the checkered flag within 0.4 s of the line.
+        _sim.Session = SimFixtures.Session(sessionNum: 0, type: "Practice") with { SessionTypes = ThreeSessions };
+        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 0,
+            state: _desktop.Typed.Contains("!advance", StringComparison.Ordinal) ? SimValues.StateCheckered : SimValues.StateRacing);
+
+        await Run(Cmd("a1", "advance", """{"fromSession":0}"""));
+
+        var result = _sink.ResultOf("a1");
+        Assert.Equal(CommandOutcome.Verified, result.Outcome);
+        Assert.Contains("session 0 ended", result.Detail, StringComparison.Ordinal);
+        Assert.Equal("!advance", _desktop.Typed);
+    }
+
+    [Fact]
+    public async Task Advance_is_not_sent_again_once_the_sim_has_left_the_session()
+    {
+        // A resend after a reconnect or a handover must never skip the next session too.
+        _sim.Session = SimFixtures.Session(sessionNum: 1, type: "Open Qualify") with { SessionTypes = ThreeSessions };
+        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 1);
+
+        await Run(Cmd("a1", "advance", """{"fromSession":0}"""));
+
+        var result = _sink.ResultOf("a1");
+        Assert.Equal(CommandOutcome.Verified, result.Outcome);
+        Assert.Contains("already past session 0", result.Detail, StringComparison.Ordinal);
+        Assert.Equal("", _desktop.Typed);
+    }
+
+    [Fact]
+    public async Task Advance_is_refused_in_the_last_session()
+    {
+        // Spike 17: iRacing answers "No next session to advance to" and nothing changes.
+        _sim.Session = SimFixtures.Session(sessionNum: 2) with { SessionTypes = ThreeSessions };
+        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 2);
+
+        await Run(Cmd("a1", "advance", """{"fromSession":2}"""), Cmd("a2", "advance", "{}"));
+
+        Assert.Equal(CommandOutcome.Failed, _sink.ResultOf("a1").Outcome);
+        Assert.Contains("no later session", _sink.ResultOf("a1").Detail, StringComparison.Ordinal);
+        Assert.Contains("fromSession", _sink.ResultOf("a2").Detail, StringComparison.Ordinal);
+        Assert.Equal("", _desktop.Typed);
+    }
+
     [Fact]
     public async Task Yellow_is_not_thrown_again_while_a_caution_is_active()
     {
