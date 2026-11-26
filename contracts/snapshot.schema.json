@@ -73,7 +73,7 @@
           "minimum": 0
         },
         "next": {
-          "description": "Optional (spec-feedback 61, newer agents): the event's next session from iRacing's session list, or null in the last session. Race control offers advance only when this is present.",
+          "description": "Optional (spec-feedback 61, newer agents): the event's next session from iRacing's session list. Left out (or null) in the last session and while the sim reports no session number. Race control offers advance only when this is present.",
           "oneOf": [
             { "type": "null" },
             {
