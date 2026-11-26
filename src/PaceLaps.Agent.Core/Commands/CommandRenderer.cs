@@ -21,8 +21,10 @@ public sealed record ReplayTarget(int SessionNum, double SessionTimeSec, string?
 /// <param name="SyntaxConfirmed">True when the chat syntax was confirmed in the sim (spike 3).</param>
 /// <param name="Car">The target car number, for commands that name one.</param>
 /// <param name="FromSession">advance: the iRacing session number it ends (spec-feedback 61).</param>
+/// <param name="TypedOnce">Typed once, the focus way (which reads the chat box back), never repeated: a second line would
+/// do harm (advance would skip the next session too).</param>
 public sealed record RenderedCommand(string Type, string? ChatText, ChannelOptions Channels, bool IdempotentByCatalogue,
-    bool SyntaxConfirmed, ReplayTarget? Replay = null, string? Car = null, int? FromSession = null);
+    bool SyntaxConfirmed, ReplayTarget? Replay = null, string? Car = null, int? FromSession = null, bool TypedOnce = false);
 
 public sealed record RenderResult(RenderedCommand? Command, string? Error)
 {
@@ -186,7 +188,7 @@ public sealed partial class CommandRenderer
         }
 
         return Ok(new RenderedCommand("advance", "!advance", ChannelOptions.TypedOnly, IdempotentByCatalogue: true, SyntaxConfirmed: true,
-            FromSession: from));
+            FromSession: from, TypedOnce: true));
     }
 
     private RenderResult PaceLaps(Params p, string type, bool add)

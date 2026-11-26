@@ -38,7 +38,8 @@ public static class SnapshotBuilder
                 : null,
             Laps = Laps(frame.Length),
             Time = Time(frame.Length),
-            Next = session.SessionTypes.Where(s => s.Key > frame.SessionNum).OrderBy(s => s.Key)
+            // Left out while the sim reports no session number (-1): the snapshot then says session 0.
+            Next = frame.SessionNum < 0 ? null : session.SessionTypes.Where(s => s.Key > frame.SessionNum).OrderBy(s => s.Key)
                 .Select(s => new SnapshotNextSession(s.Key, s.Value)).FirstOrDefault(),
             Weather = Weather(frame.Weather),
             Classes = Classes(session.Cars),

@@ -64,6 +64,24 @@ public sealed class PostedRepeatTests
     }
 
     [Fact]
+    public async Task Advance_goes_the_focus_way_once_and_is_never_repeated()
+    {
+        // A late checkered flag must not make a second !advance, which would skip the next session too.
+        var tick = 0;
+        _sim.Session = SimFixtures.Session(sessionNum: 0, type: "Practice") with
+        {
+            SessionTypes = new Dictionary<int, string> { [0] = "Practice", [1] = "Open Qualify" },
+        };
+        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 0, tick: ++tick);
+
+        await Run(Cmd("a1", "advance", """{"fromSession":0}"""));
+
+        Assert.Equal(["!advance"], _desktop.SentLines);
+        Assert.Contains(_desktop.Calls, c => c.StartsWith("front:", StringComparison.Ordinal));
+        Assert.Equal(CommandOutcome.Sent, _sink.ResultOf("a1").Outcome);
+    }
+
+    [Fact]
     public async Task A_posted_black_flag_that_telemetry_shows_is_verified_without_the_focus()
     {
         await Run(Cmd("c1", "black_flag", Black));

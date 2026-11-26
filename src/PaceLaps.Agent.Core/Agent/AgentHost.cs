@@ -377,13 +377,12 @@ public sealed class AgentHost : IStatusSink
             });
         }
 
-        // After iRacing closed, the last session and frame stay: sending them on would keep the session alive on the
-        // server (sim check 2026-11-18).
-        if (state != AgentState.Active || !_sim.IsConnected || _sim.Session is not { } session || _sim.Frame is not { } frame)
+        if (state != AgentState.Active || _sim.Session is not { } session || _sim.Frame is not { } frame)
         {
             return;
         }
 
+        // The local failsafe keeps its run going while iRacing is away, as before: its commands then fail and are reported.
         LocalFailsafe.Tick(new LocalFailsafeTick(
             now - _lastServerContact,
             _rank ?? (IsExecutor ? 0 : 1),
@@ -391,6 +390,13 @@ public sealed class AgentHost : IStatusSink
             FlagNormalizer.IsCaution(frame.SessionFlags),
             LocalFacts.Of(FlagNormalizer.Normalize(frame.SessionFlags, frame.SessionState),
                 frame.Car(session.PaceCarIdx) is { } pace && pace.Surface == SimValues.SurfaceOnTrack)));
+
+        // After iRacing closed, the last session and frame stay: sending them on would keep the session alive on the
+        // server (sim check 2026-11-18).
+        if (!_sim.IsConnected)
+        {
+            return;
+        }
 
         foreach (var e in _detector.Observe(session, frame))
         {

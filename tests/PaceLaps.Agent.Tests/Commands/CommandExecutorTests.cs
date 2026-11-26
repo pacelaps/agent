@@ -100,13 +100,17 @@ public sealed class CommandExecutorTests
 
     private static readonly Dictionary<int, string> ThreeSessions = new() { [0] = "Practice", [1] = "Open Qualify", [2] = "Race" };
 
+    // Live telemetry: every frame a new tick, as the sim sends about ten a second.
+    private int _tick;
+
+    private SimFrame Live(int sessionNum, int state = SimValues.StateRacing) => SimFixtures.Frame(sessionNum: sessionNum, state: state, tick: ++_tick);
+
     [Fact]
     public async Task Advance_is_typed_and_verified_by_the_checkered_state()
     {
         // Spike 17: the session gets the checkered flag within 0.4 s of the line.
         _sim.Session = SimFixtures.Session(sessionNum: 0, type: "Practice") with { SessionTypes = ThreeSessions };
-        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 0,
-            state: _desktop.Typed.Contains("!advance", StringComparison.Ordinal) ? SimValues.StateCheckered : SimValues.StateRacing);
+        _sim.FrameSource = () => Live(0, _desktop.Typed.Contains("!advance", StringComparison.Ordinal) ? SimValues.StateCheckered : SimValues.StateRacing);
 
         await Run(Cmd("a1", "advance", """{"fromSession":0}"""));
 
@@ -121,7 +125,7 @@ public sealed class CommandExecutorTests
     {
         // A resend after a reconnect or a handover must never skip the next session too.
         _sim.Session = SimFixtures.Session(sessionNum: 1, type: "Open Qualify") with { SessionTypes = ThreeSessions };
-        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 1);
+        _sim.FrameSource = () => Live(1);
 
         await Run(Cmd("a1", "advance", """{"fromSession":0}"""));
 
@@ -136,13 +140,46 @@ public sealed class CommandExecutorTests
     {
         // Spike 17: iRacing answers "No next session to advance to" and nothing changes.
         _sim.Session = SimFixtures.Session(sessionNum: 2) with { SessionTypes = ThreeSessions };
-        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 2);
+        _sim.FrameSource = () => Live(2);
 
         await Run(Cmd("a1", "advance", """{"fromSession":2}"""), Cmd("a2", "advance", "{}"));
 
         Assert.Equal(CommandOutcome.Failed, _sink.ResultOf("a1").Outcome);
         Assert.Contains("no later session", _sink.ResultOf("a1").Detail, StringComparison.Ordinal);
         Assert.Contains("fromSession", _sink.ResultOf("a2").Detail, StringComparison.Ordinal);
+        Assert.Equal("", _desktop.Typed);
+    }
+
+    [Fact]
+    public async Task Advance_needs_live_telemetry_from_the_session_it_names()
+    {
+        // After iRacing closed (or before it sends anything new), the frame at hand may be an old one from another session.
+        _sim.Session = SimFixtures.Session(sessionNum: 0, type: "Practice") with { SessionTypes = ThreeSessions };
+        _sim.FrameSource = () => SimFixtures.Frame(sessionNum: 0);
+        await Run(Cmd("a1", "advance", """{"fromSession":0}"""));
+        Assert.Contains("no live telemetry", _sink.ResultOf("a1").Detail, StringComparison.Ordinal);
+
+        _sim.FrameSource = () => Live(0);
+        _sim.IsConnected = false;
+        await Run(Cmd("a2", "advance", """{"fromSession":0}"""));
+        Assert.Contains("no live telemetry", _sink.ResultOf("a2").Detail, StringComparison.Ordinal);
+
+        _sim.IsConnected = true;
+        await Run(Cmd("a3", "advance", """{"fromSession":1}"""));
+        Assert.Contains("the sim is in session 0, not 1", _sink.ResultOf("a3").Detail, StringComparison.Ordinal);
+        Assert.Equal("", _desktop.Typed);
+    }
+
+    [Fact]
+    public async Task Advance_is_not_typed_again_while_its_session_is_ending()
+    {
+        _sim.Session = SimFixtures.Session(sessionNum: 0, type: "Practice") with { SessionTypes = ThreeSessions };
+        _sim.FrameSource = () => Live(0, SimValues.StateCheckered + 1);
+
+        await Run(Cmd("a1", "advance", """{"fromSession":0}"""));
+
+        Assert.Equal(CommandOutcome.Verified, _sink.ResultOf("a1").Outcome);
+        Assert.Contains("already ending", _sink.ResultOf("a1").Detail, StringComparison.Ordinal);
         Assert.Equal("", _desktop.Typed);
     }
 

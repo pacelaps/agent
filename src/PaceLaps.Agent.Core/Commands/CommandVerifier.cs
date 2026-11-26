@@ -66,12 +66,38 @@ public static class CommandVerifier
         _ => null,
     };
 
-    /// <summary>Why a command must not be sent now, or null. advance: only from the session it names, and only to a later one.</summary>
-    public static string? Refused(RenderedCommand command, SimSession? session, SimFrame now) => command switch
+    /// <summary>
+    /// Why a command must not be sent now, or null. advance: only on live telemetry (<paramref name="now"/> a fresh frame,
+    /// the sim connected), only from the session it names, and only to a later one. Past that session it is not refused
+    /// here: <see cref="AlreadyInEffect"/> reports it done.
+    /// </summary>
+    public static string? Refused(RenderedCommand command, SimSession? session, SimFrame? now, bool connected)
     {
-        { Type: "advance", FromSession: { } from } when now.SessionNum < from => $"the sim is in session {now.SessionNum}, not {from}",
-        { Type: "advance" } when session is null || !session.SessionTypes.Keys.Any(n => n > now.SessionNum)
-            => "no later session to advance to",
-        _ => null,
-    };
+        if (command is not { Type: "advance", FromSession: { } from })
+        {
+            return null;
+        }
+
+        if (!connected || now is null)
+        {
+            return "no live telemetry from the sim";
+        }
+
+        if (now.SessionNum > from)
+        {
+            return null;
+        }
+
+        if (now.SessionNum < from)
+        {
+            return $"the sim is in session {now.SessionNum}, not {from}";
+        }
+
+        if (session is null || session.SessionTypes.Count == 0)
+        {
+            return "the event's session list is unknown";
+        }
+
+        return session.SessionTypes.Keys.Any(n => n > now.SessionNum) ? null : "no later session to advance to";
+    }
 }

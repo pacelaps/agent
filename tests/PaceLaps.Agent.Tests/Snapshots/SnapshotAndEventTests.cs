@@ -94,6 +94,8 @@ public sealed class SnapshotBuilderTests
         var race = SnapshotBuilder.Build("a", 1, T, session, SimFixtures.Frame(sessionNum: 2));
         Assert.Null(race.Session.Next);
         Assert.DoesNotContain("\"next\"", ContractJson.Serialize(race), StringComparison.Ordinal);
+        // No session number yet (-1, sent as 0): no next session either.
+        Assert.Null(SnapshotBuilder.Build("a", 1, T, session, SimFixtures.Frame(sessionNum: -1)).Session.Next);
     }
 
     [Fact]

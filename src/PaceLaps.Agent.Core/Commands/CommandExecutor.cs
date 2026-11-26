@@ -264,15 +264,22 @@ public sealed class CommandExecutor
         var late = await WaitForExecuteAtAsync(command, ct).ConfigureAwait(false);
 
         var before = _sim.Frame;
-        if (before is not null && CommandVerifier.AlreadyInEffect(rendered, before) is { } already)
+        if (rendered.Type == "advance")
         {
-            Result(command.Id, CommandOutcome.Verified, Join(already, late));
+            // Only on live telemetry: after iRacing closed or right after a reconnect the frame at hand can be an old
+            // one from another session, and ending the wrong session can't be undone.
+            before = await FreshFrameAsync(before, ct).ConfigureAwait(false);
+        }
+
+        if (CommandVerifier.Refused(rendered, _sim.Session, before, _sim.IsConnected) is { } refused)
+        {
+            Result(command.Id, CommandOutcome.Failed, Join(refused, late));
             return;
         }
 
-        if (before is not null && CommandVerifier.Refused(rendered, _sim.Session, before) is { } refused)
+        if (before is not null && CommandVerifier.AlreadyInEffect(rendered, before) is { } already)
         {
-            Result(command.Id, CommandOutcome.Failed, Join(refused, late));
+            Result(command.Id, CommandOutcome.Verified, Join(already, late));
             return;
         }
 
@@ -322,7 +329,11 @@ public sealed class CommandExecutor
                     break;
                 }
 
-                var typed = await _typed.SendAsync(rendered.ChatText!, ct).ConfigureAwait(false);
+                // A command that must not be typed twice goes the focus way, which reads the chat box back, and is
+                // never repeated below.
+                var typed = rendered.TypedOnce
+                    ? await _typed.SendAsync(rendered.ChatText!, TypedChatWay.Focus, ct).ConfigureAwait(false)
+                    : await _typed.SendAsync(rendered.ChatText!, ct).ConfigureAwait(false);
                 sendTime = typed.TotalTime;
                 if (typed is { Success: true, Way: TypedChatWay.Posted } && before is not null
                     && CommandVerifier.For(rendered, _sim.Session, before) is { } quick && quick.Timeout <= CommandVerifier.QuickTimeout
@@ -417,6 +428,29 @@ public sealed class CommandExecutor
     }
 
     /// <summary>True as soon as telemetry shows the effect; false after <paramref name="within"/>, with one last look.</summary>
+    /// <summary>How long a command that needs live telemetry waits for a frame newer than the one at hand.</summary>
+    public static readonly TimeSpan FreshFrameWait = TimeSpan.FromSeconds(1);
+
+    /// <summary>A frame newer than <paramref name="known"/> (frames come about ten times a second), or null if none came.</summary>
+    private async Task<SimFrame?> FreshFrameAsync(SimFrame? known, CancellationToken ct)
+    {
+        var deadline = _clock.Elapsed + FreshFrameWait;
+        while (true)
+        {
+            if (_sim.IsConnected && _sim.Frame is { } f && (known is null || f.Tick != known.Tick))
+            {
+                return f;
+            }
+
+            if (_clock.Elapsed >= deadline)
+            {
+                return null;
+            }
+
+            await _clock.Delay(_options.VerifyPollInterval, ct).ConfigureAwait(false);
+        }
+    }
+
     private async Task<bool> SeenWithinAsync(VerificationPlan plan, TimeSpan within, CancellationToken ct)
     {
         var deadline = _clock.Elapsed + within;
