@@ -77,6 +77,11 @@ Plan approved 2026-10-27: 5.1 contracts and server (web service, done), 5.2 agen
 See the spec's later list (auto-update, camera control, and so on).
 
 ## Findings and decisions
+
+- 2026-12-03 (test league session): the agent sent `session_results` only for the race (session 2), none for practice
+  and qualifying, although both had completed laps and the agent ran throughout. Pole points need qualifying's results.
+  Open: find out why (a results recording, `results-record`, in an AI race with practice and qualifying is enough; no
+  league session needed).
 (Add dated notes here.)
 
 - 2026-10-25: Typed channel sequence built early in Core (`TypedChatSender`) because spikes 2 and 3 need it; backlog 1.3 reuses it and adds the queue in front. Assumptions to confirm in spike 2: 150 ms wait after begin-chat, 100 ms wait after Enter before focus moves back, 1 s focus timeout. All are command-line options.

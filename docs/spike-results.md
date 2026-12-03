@@ -609,6 +609,19 @@ For class names and colours from iRacing. Runner: console `classes-record`
     control shows the stewards' name first, then iRacing's.
   - **Recording:** `docs/recordings/classes-20261109-181721Z.jsonl` (local, not committed).
 
+- **Checked in the sim, part 3** (2026-12-03, the user's own test league, a league session at Sebring International:
+  practice, qualifying, race; the user as admin and the only human driver, 30 AI drivers; iRacing's official classes
+  "GTP" (6 car models) and "GT3 Class" (11 car models), picked with Use Car Classes and not renamed): pass.
+  - **Class ids:** 4029 (GTP) and 2708 (GT3 Class): iRacing's own ids, not ids of the league's own (89882 and up in
+    part 2). A league session keeps an official class's id.
+  - **Name:** `CarClassShortName` is iRacing's class name, "GTP" and "GT3 Class".
+  - **Colour:** `0xffda59` (GTP) and `0x33ceff` (GT3 Class).
+  - **Consequence:** official class ids can be listed ahead of a league's first session (spec-feedback 43 follow-up,
+    the web service backlog's class suggestions). The list in the community gist is out of date: it has "GT3 Class"
+    as id 59 with the older GT3 cars.
+  - Also seen: `!advance` in practice ended the session (command verified, "session 0 ended"); a black flag typed
+    while the target car was in the garage did not show (the penalty was marked not applied, as designed).
+
 ## Results check: iRacing's results through the finish (added 2026-11-03)
 
 For race control's results and exports. Runner: console
