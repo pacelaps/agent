@@ -42,10 +42,36 @@ public sealed class SessionResultsWatchTests
     [Fact]
     public void Leaves_out_placeholder_rows_before_the_first_lap_the_pace_car_and_unknown_cars()
     {
-        Assert.Null(SessionResultsWatch.Convert(SimFixtures.Session(), Race(0, false, Row(1, 1, 0, 0, 0, 0.001))));
+        Assert.Null(SessionResultsWatch.Convert(SimFixtures.Session(), Race(0, false, Row(1, 1, 0, 0, 0, 0.001, last: -1, best: -1, bestLap: -1))));
 
         var data = SessionResultsWatch.Convert(SimFixtures.Session(), Race(1, false, Row(0, 1, 0, 1, 0, 0), Row(9, 2, 1, 1, 0, 1.2), Row(1, 3, 2, 1, 0, 2.5)))!;
         Assert.Equal(["12"], data.Cars.Select(c => c.Car));
+    }
+
+    [Fact]
+    public void Sends_practice_and_qualifying_whose_laps_complete_stays_minus_one()
+    {
+        // The AI race check's official open qualifying (2026-12-03): ResultsLapsComplete -1, timed rows first, then cars
+        // without a time.
+        var qualifying = new SimSessionResults(1, true, -1, new SimFastestLap(2, 1, 42.7504), [
+            Row(2, 1, 0, 6, 1, 42.7504, last: -1, best: 42.7504, bestLap: 1),
+            Row(1, 2, 1, 0, 0, -1, last: -1, best: -1, bestLap: -1),
+        ]);
+
+        var data = SessionResultsWatch.Convert(SimFixtures.Session(), qualifying)!;
+
+        Assert.Equal(1, data.SessionNum);
+        Assert.True(data.Official);
+        Assert.Equal(0, data.LapsComplete);
+        Assert.Equal(["33", "12"], data.Cars.Select(c => c.Car));
+        Assert.Equal(42.7504, data.Cars[0].BestLap);
+        Assert.Null(data.Cars[1].BestLap);
+        Assert.Equal(new FastestLapData("33", 1, 42.7504), data.FastestLap);
+        var json = ContractJson.Serialize(new AgentEventMessage { AgentId = "agt_01", Seq = 914, EventTime = T, EventType = EventType.SessionResults, Data = data });
+        ContractSchemas.AssertValid("agent-messages.schema.json", json);
+
+        // Before anyone set a time there is nothing to send.
+        Assert.Null(SessionResultsWatch.Convert(SimFixtures.Session(), qualifying with { Rows = [Row(1, 1, 0, 0, 0, -1, last: -1, best: -1, bestLap: -1)] }));
     }
 
     [Fact]

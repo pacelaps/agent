@@ -6,7 +6,8 @@ namespace PaceLaps.Agent.Core.Results;
 /// <summary>
 /// Turns iRacing's results into <c>session_results</c> events (spec-feedback 42): for each session whose results
 /// changed since the last event, the data in the contract's terms (car numbers, class positions from 1, null for
-/// iRacing's -1, no out reason while running). Placeholder rows before the first completed lap are not sent. No race
+/// iRacing's -1, no out reason while running). A race's placeholder rows before its first completed lap are not sent;
+/// practice and qualifying count from their first timed lap (their ResultsLapsComplete stays -1, sent as 0). No race
 /// logic: it forwards what iRacing says. Pure apart from remembering what it sent.
 /// </summary>
 public sealed class SessionResultsWatch
@@ -43,7 +44,9 @@ public sealed class SessionResultsWatch
     /// <summary>A session's results in the contract's terms; null before the first completed lap or without cars.</summary>
     public static SessionResultsData? Convert(SimSession session, SimSessionResults results)
     {
-        if (results.LapsComplete < 1)
+        // Practice and qualifying keep ResultsLapsComplete at -1 even when official (AI race check, 2026-12-03): their
+        // results count once a car has a timed lap. A race's placeholder rows before its first lap stay out.
+        if (results.LapsComplete < 1 && !results.Rows.Any(r => r.FastestTime > 0))
         {
             return null;
         }
@@ -79,7 +82,7 @@ public sealed class SessionResultsWatch
         var fastest = results.FastestLap is { } f && f.CarIdx != NoCar && f.Time > 0 && session.CarByIdx(f.CarIdx) is { } fastestCar
             ? new FastestLapData(fastestCar.Number, Math.Max(0, f.Lap), Math.Round(f.Time, 4))
             : null;
-        return new SessionResultsData(results.SessionNum, results.Official, results.LapsComplete, fastest, cars);
+        return new SessionResultsData(results.SessionNum, results.Official, Math.Max(0, results.LapsComplete), fastest, cars);
     }
 
     private static double? Seconds(double value) => value > 0 ? Math.Round(value, 4) : null;

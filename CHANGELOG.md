@@ -4,6 +4,10 @@ What changed in each release of the PaceLaps agent, for the people who run it. T
 heading is `## <version> – <yyyy-mm-dd>`; `scripts/upload-downloads.ps1` publishes this file as
 `agent/changelog.json` for the website's download page, so keep the format.
 
+## Unreleased
+
+- Practice and qualifying results now reach race control (only the race's did before).
+
 ## 0.14.0 – 2026-12-03
 
 - Less load on the server: while another agent runs race control, this one sends the sim's state every 2 seconds instead of twice a second. It switches back at once if it takes over.

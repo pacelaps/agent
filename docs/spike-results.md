@@ -622,6 +622,17 @@ For class names and colours from iRacing. Runner: console `classes-record`
   - Also seen: `!advance` in practice ended the session (command verified, "session 0 ended"); a black flag typed
     while the target car was in the garage did not show (the penalty was marked not applied, as designed).
 
+- **Checked in the sim, part 4** (2026-12-03, an AI race at Lime Rock Park, no league; iRacing's official classes
+  picked with Use Car Classes, not renamed, one AI car each; LMP3 and LMP2 had no official class to pick, so the user
+  chose their cars): pass.
+  - **Class ids in an AI race:** the same official ids as in the league session: 4029 (GTP, BMW M Hybrid V8 EVO) and
+    2708 (GT3 Class, Ferrari 296 GT3). Also 2268 (GT4 Class, Ford Mustang GT4), 4093 (Porsche 911 Cup, 992.2), 4018
+    (Ligier JS P320) and 2523 (Dallara P217). The pace car is class 11.
+  - **Name:** empty in the AI race, as before; the ids are what counts.
+  - **Consequence:** official class ids can be collected from AI races, without a league session. More classes follow
+    in further AI races (MX-5, GR86, BMW M2, Clio, FF1600, F4; then the oval classes).
+  - **Recording:** `docs/recordings/classes-20261203-223308Z.jsonl` (local, not committed).
+
 ## Results check: iRacing's results through the finish (added 2026-11-03)
 
 For race control's results and exports. Runner: console
@@ -648,3 +659,12 @@ laps and live positions once a second; no names).
   can, retire or get towed once. Let it run past the checkered flag and through the cool-down until the results are
   official, then type q. Afterwards export the race's results CSV from iRacing's results page (decision 4 of the
   plan) and keep both files.
+- **Checked in the sim, practice and qualifying** (2026-12-03, an AI race at Lime Rock Park: practice, open qualifying,
+  a 3-lap race, six classes): pass, and it found a bug.
+  - **`ResultsLapsComplete` stays -1** in practice and qualifying, also once official. Their rows fill in as cars set
+    times (`FastestTime`, `LapsComplete` per car; `Time` is the car's best lap, not a gap); cars without a time sit at
+    the end with -1. `ResultsOfficial` turns 1 when the session ends.
+  - The race starts with `ResultsLapsComplete` 0 and placeholder rows without times, as in the first check.
+  - **Consequence:** the agent skipped every session until `ResultsLapsComplete` reached 1, so it never sent practice
+    and qualifying. Fixed: a session counts once it has a timed lap or a completed lap; -1 is sent as 0.
+  - **Recording:** `docs/recordings/results-20261203-223209Z.jsonl` (local, not committed).
