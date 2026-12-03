@@ -10,7 +10,7 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- The next release's version, so a local build says which release it leads to; publish.ps1 -Version sets a release's. -->
-    <Version>0.13.0</Version>
+    <Version>0.14.0</Version>
     <Product>PaceLaps Agent</Product>
     <Company>PaceLaps</Company>
     <Copyright>Christopher Monje, PaceLaps</Copyright>
