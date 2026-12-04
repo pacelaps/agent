@@ -62,6 +62,7 @@ public static class SnapshotBuilder
             PosClass = Math.Max(0, s.ClassPosition),
             PosOverall = Math.Max(0, s.Position),
             IsPaceCar = car.IsPaceCar,
+            IsAI = car.IsAI ? true : null,
             Incidents = car.Incidents is >= 0 ? car.Incidents : null,
             Connected = s.Surface != SimValues.SurfaceNotInWorld,
             LastLapTime = s.LastLapTime > 0 ? Math.Round(s.LastLapTime, 4) : null,

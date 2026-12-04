@@ -71,7 +71,7 @@ public sealed record SessionInfoView
 
 public sealed record CarEntry(int CarIdx, string CarNumber, int ClassId, bool IsPaceCar, bool IsSpectator, int UserId,
     int CurDriverIncidentCount = 0, int TeamIncidentCount = 0, string? ClassShortName = null, string? ClassColor = null,
-    string? CarScreenName = null);
+    string? CarScreenName = null, bool IsAI = false);
 
 /// <summary>
 /// Telemetry values captured on the SDK thread; arrays are copies, so readers on other threads are safe.
@@ -230,7 +230,7 @@ public sealed class SimConnection : ISimChat, IDisposable
                 PaceCarIdx = driver?.PaceCarIdx ?? -1,
                 Cars = driver?.Drivers?.Select(d => new CarEntry(d.CarIdx, d.CarNumber ?? "", d.CarClassID,
                     d.CarIsPaceCar == 1, d.IsSpectator == 1, d.UserID, d.CurDriverIncidentCount, d.TeamIncidentCount,
-                    d.CarClassShortName, d.CarClassColor, d.CarScreenName)).ToArray() ?? [],
+                    d.CarClassShortName, d.CarClassColor, d.CarScreenName, d.CarIsAI == 1)).ToArray() ?? [],
                 OperatorNameLength = me?.UserName?.Length ?? 0,
                 OperatorName = me?.UserName,
                 OperatorCustId = driver?.DriverUserID ?? 0,

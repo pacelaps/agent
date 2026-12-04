@@ -227,6 +227,27 @@ public sealed class SnapshotBuilderTests
             classes.GetRawText());
     }
 
+    [Fact]
+    public void AI_cars_say_so_and_the_others_leave_it_out()
+    {
+        // CarIsAI from the session info: the server keeps AI cars out of the league's roster.
+        var session = SimFixtures.Session() with
+        {
+            Cars =
+            [
+                new SimCar(1, "12", 4029, false, false, 1001, 0),
+                new SimCar(2, "88", 4029, false, false, 2002, 0, IsAI: true),
+            ],
+        };
+
+        var json = ContractJson.Serialize(SnapshotBuilder.Build("a", 1, T, session, SimFixtures.Frame()));
+
+        ContractSchemas.AssertValid("snapshot.schema.json", json);
+        var cars = System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("cars");
+        Assert.False(cars[0].TryGetProperty("isAI", out _));
+        Assert.True(cars[1].GetProperty("isAI").GetBoolean());
+    }
+
     [Theory]
     [InlineData("0xffda59", "#ffda59")]
     [InlineData("0X0000FF", "#0000ff")]

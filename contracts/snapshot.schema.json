@@ -233,6 +233,10 @@
           "isPaceCar": {
             "type": "boolean"
           },
+          "isAI": {
+            "type": "boolean",
+            "description": "An AI driver (CarIsAI in iRacing's session info). Race control shows AI cars like any other, but they never join the league's roster. Optional (agent 0.14.2 and newer); absent means not known."
+          },
           "incidents": {
             "type": "integer",
             "minimum": 0
