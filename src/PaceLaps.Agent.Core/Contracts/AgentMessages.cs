@@ -154,7 +154,11 @@ public sealed record FlagChangeData(IReadOnlyList<string> Flags, IReadOnlyList<s
 /// A session identity (contract sessionIdentity): the data of a session change event, and the session in hello
 /// and session_check.
 /// </summary>
-public sealed record SessionChangeData(int LeagueId, int SeasonId, int SessionId, int SubSessionId, int Num, string Type);
+public sealed record SessionChangeData(int LeagueId, int SeasonId, int SessionId, int SubSessionId, int Num, string Type)
+{
+    /// <summary>The operator is session admin (DriverIsAdmin); the server verifies a league by it (spec-feedback 64).</summary>
+    public bool? OperatorIsAdmin { get; init; }
+}
 
 public enum LocalFailsafeAction
 {

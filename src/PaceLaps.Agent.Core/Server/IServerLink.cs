@@ -3,10 +3,12 @@ using PaceLaps.Agent.Core.Contracts;
 namespace PaceLaps.Agent.Core.Server;
 
 /// <summary>The session identity the agent reports, and the server checks against its registered leagues.</summary>
-public sealed record SessionIdentity(int LeagueId, int SeasonId, int SessionId, int SubSessionId, int SessionNum, string SessionType)
+public sealed record SessionIdentity(int LeagueId, int SeasonId, int SessionId, int SubSessionId, int SessionNum, string SessionType,
+    bool OperatorIsAdmin = false)
 {
     /// <summary>The contract's sessionIdentity.</summary>
-    public SessionChangeData ToContract() => new(LeagueId, SeasonId, SessionId, SubSessionId, SessionNum, SessionType);
+    public SessionChangeData ToContract() =>
+        new(LeagueId, SeasonId, SessionId, SubSessionId, SessionNum, SessionType) { OperatorIsAdmin = OperatorIsAdmin };
 }
 
 /// <summary>The server's answer to a session check (self-test step 2).</summary>

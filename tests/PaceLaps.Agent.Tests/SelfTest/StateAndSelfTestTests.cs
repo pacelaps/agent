@@ -153,7 +153,7 @@ public sealed class SelfTestRunnerTests
         Assert.Equal(new ChannelSet(ChannelReadiness.Disabled, ChannelReadiness.Ready, ChannelReadiness.Ready), report.Channels);
         Assert.Equal("!help", _desktop.Typed);
         Assert.Equal(TimeSpan.FromMilliseconds(120), _offset.Offset);
-        Assert.Equal(new SessionIdentity(12345, 6789, 111, 222, 2, "Race"), report.Identity);
+        Assert.Equal(new SessionIdentity(12345, 6789, 111, 222, 2, "Race", OperatorIsAdmin: true), report.Identity);
     }
 
     [Fact]
@@ -192,7 +192,8 @@ public sealed class SelfTestRunnerTests
 
         Assert.True(report.Passed, report.FirstFailure);
         Assert.Contains("no iRacing session ids (hosted AI session)", report.Steps[1].Detail, StringComparison.Ordinal);
-        Assert.Equal(new SessionIdentity(1, 6789, 0, 0, 2, "Race"), report.Identity);
+        // The league named by the operator proves nothing about admin rights in it (spec-feedback 64).
+        Assert.Equal(new SessionIdentity(1, 6789, 0, 0, 2, "Race", OperatorIsAdmin: false), report.Identity);
     }
 
     [Fact]
