@@ -24,10 +24,8 @@ public sealed class SimDataAdapter : ISimData, ISimFrames
     ];
 
     private readonly SimConnection _sim;
-    private SessionInfoView? _sessionSource;
-    private SimSession? _session;
-    private TelemetryFrame? _frameSource;
-    private SimFrame? _frame;
+    private readonly MappedCache<SessionInfoView, SimSession> _session = new(Map);
+    private readonly MappedCache<TelemetryFrame, SimFrame> _frame = new(Map);
 
     public SimDataAdapter(SimConnection sim)
     {
@@ -46,35 +44,9 @@ public sealed class SimDataAdapter : ISimData, ISimFrames
 
     public bool IsConnected => _sim.IsConnected;
 
-    public SimSession? Session
-    {
-        get
-        {
-            var source = _sim.Session;
-            if (!ReferenceEquals(source, _sessionSource))
-            {
-                _sessionSource = source;
-                _session = source is null ? null : Map(source);
-            }
+    public SimSession? Session => _session.Get(_sim.Session);
 
-            return _session;
-        }
-    }
-
-    public SimFrame? Frame
-    {
-        get
-        {
-            var source = _sim.Latest;
-            if (!ReferenceEquals(source, _frameSource))
-            {
-                _frameSource = source;
-                _frame = source is null ? null : Map(source);
-            }
-
-            return _frame;
-        }
-    }
+    public SimFrame? Frame => _frame.Get(_sim.Latest);
 
     public static SimSession Map(SessionInfoView s) => new()
     {
