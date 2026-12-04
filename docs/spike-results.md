@@ -636,6 +636,9 @@ For class names and colours from iRacing. Runner: console `classes-record`
   classes picked with Use Car Classes): pass. MX-5 Cup 74 (the control: the same id as on 4 Nov), Toyota GR86 4012,
   BMW M2 CS Racing 4073, Renault Clio 4015, Ray FF1600 4016, FIA F4 3188. Names empty, as in every AI race.
   - **Recording:** `docs/recordings/classes-20261204-100749Z.jsonl` (local, not committed).
+  - **Ovals:** sessions with NASCAR classes did not load (with Late Model Stock, ARCA, O'Reilly and Trucks at
+    Indianapolis; Street Stock with Next Gen at Charlotte). Street Stock alone at Charlotte, one class, gave class id 0
+    for all cars: a session in a single class carries no official class id. No oval ids.
 - **AI drivers** (2026-12-04, an AI race at Lime Rock Park with the classes of part 4, practice only): pass.
   Snapshots send `isAI` from `CarIsAI`, and the server keeps AI cars out of the roster (30 AI drivers joined the test
   league's roster on 2026-12-03). `CarIsAI` was 1 for all six AI cars and 0 for the user's own car (#18, GT3 Class).
