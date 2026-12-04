@@ -4,7 +4,7 @@ What changed in each release of the PaceLaps agent, for the people who run it. T
 heading is `## <version> – <yyyy-mm-dd>`; `scripts/upload-downloads.ps1` publishes this file as
 `agent/changelog.json` for the website's download page, so keep the format.
 
-## Unreleased
+## 0.15.0 – 2026-12-04
 
 - Tells Race Control whether you are session admin, so a new league is verified at its first session.
 
