@@ -171,6 +171,24 @@ public sealed class CommandExecutorTests
     }
 
     [Fact]
+    public async Task Advance_names_its_event_and_is_refused_in_another()
+    {
+        // A late command from the last event must not end practice of the next one (it looks like session 0 too).
+        _sim.Session = SimFixtures.Session(sessionNum: 0, type: "Practice") with { SessionTypes = ThreeSessions, SubSessionId = 81234568 };
+        _sim.FrameSource = () => Live(0, _desktop.Typed.Contains("!advance", StringComparison.Ordinal) ? SimValues.StateCheckered : SimValues.StateRacing);
+
+        await Run(Cmd("a1", "advance", """{"fromSession":0,"subSessionId":81234567}"""));
+        Assert.Equal(CommandOutcome.Failed, _sink.ResultOf("a1").Outcome);
+        Assert.Contains("another event", _sink.ResultOf("a1").Detail, StringComparison.Ordinal);
+        Assert.Equal("", _desktop.Typed);
+
+        await Run(Cmd("a2", "advance", """{"fromSession":0,"subSessionId":81234568}"""), Cmd("a3", "advance", """{"fromSession":0,"subSessionId":0}"""));
+        Assert.Equal(CommandOutcome.Verified, _sink.ResultOf("a2").Outcome);
+        Assert.Contains("subSessionId", _sink.ResultOf("a3").Detail, StringComparison.Ordinal);
+        Assert.Equal("!advance", _desktop.Typed);
+    }
+
+    [Fact]
     public async Task Advance_is_not_typed_again_while_its_session_is_ending()
     {
         _sim.Session = SimFixtures.Session(sessionNum: 0, type: "Practice") with { SessionTypes = ThreeSessions };

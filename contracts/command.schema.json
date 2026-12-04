@@ -132,6 +132,11 @@
                 "type": "integer",
                 "minimum": 0,
                 "description": "The iRacing session number to end (the snapshot's session.num). The agent refuses the command when the sim is no longer in this session, so a resend never skips a second session."
+              },
+              "subSessionId": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The event the session belongs to (the snapshot's session.subSessionId). Agents 0.14.2 and newer refuse the command while the sim is in another event, so a late command never ends a session of the next one. The server sends it only to those agents; older ones refuse parameters they don't know."
               }
             },
             "additionalProperties": false

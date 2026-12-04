@@ -21,10 +21,12 @@ public sealed record ReplayTarget(int SessionNum, double SessionTimeSec, string?
 /// <param name="SyntaxConfirmed">True when the chat syntax was confirmed in the sim (spike 3).</param>
 /// <param name="Car">The target car number, for commands that name one.</param>
 /// <param name="FromSession">advance: the iRacing session number it ends (spec-feedback 61).</param>
+/// <param name="SubSessionId">advance: the event that session belongs to, when the server names it.</param>
 /// <param name="TypedOnce">Typed once, the focus way (which reads the chat box back), never repeated: a second line would
 /// do harm (advance would skip the next session too).</param>
 public sealed record RenderedCommand(string Type, string? ChatText, ChannelOptions Channels, bool IdempotentByCatalogue,
-    bool SyntaxConfirmed, ReplayTarget? Replay = null, string? Car = null, int? FromSession = null, bool TypedOnce = false);
+    bool SyntaxConfirmed, ReplayTarget? Replay = null, string? Car = null, int? FromSession = null, bool TypedOnce = false,
+    int? SubSessionId = null);
 
 public sealed record RenderResult(RenderedCommand? Command, string? Error)
 {
@@ -180,15 +182,21 @@ public sealed partial class CommandRenderer
     /// </summary>
     private RenderResult Advance(Params p)
     {
-        p.AllowOnly("fromSession");
+        p.AllowOnly("fromSession", "subSessionId");
         var from = p.RequiredInt("fromSession");
         if (from < 0)
         {
             throw new InvalidParameterException("fromSession must be 0 or more");
         }
 
+        var subSession = p.OptionalInt("subSessionId");
+        if (subSession is < 1)
+        {
+            throw new InvalidParameterException("subSessionId must be 1 or more");
+        }
+
         return Ok(new RenderedCommand("advance", "!advance", ChannelOptions.TypedOnly, IdempotentByCatalogue: true, SyntaxConfirmed: true,
-            FromSession: from, TypedOnce: true));
+            FromSession: from, TypedOnce: true, SubSessionId: subSession));
     }
 
     private RenderResult PaceLaps(Params p, string type, bool add)
@@ -342,6 +350,9 @@ public sealed partial class CommandRenderer
 
             return v.ValueKind == JsonValueKind.String ? v.GetString() : throw new InvalidParameterException($"parameter '{name}' must be a string");
         }
+
+        public int? OptionalInt(string name) =>
+            IsEmpty || !element.TryGetProperty(name, out var v) || v.ValueKind == JsonValueKind.Null ? null : RequiredInt(name);
 
         public int RequiredInt(string name)
         {
