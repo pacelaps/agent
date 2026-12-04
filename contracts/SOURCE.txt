@@ -1,1 +1,1 @@
-﻿Copied from webservice/contracts at commit d325395. Do not edit here; run scripts/sync-contracts.ps1.
+﻿Copied from webservice/contracts at commit 6c2e781. Do not edit here; run scripts/sync-contracts.ps1.
