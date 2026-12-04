@@ -55,6 +55,10 @@ and the last self-test. If the self-test fails, the Self-test screen names the s
 Without admin rights (as a spectator), the agent is "view only": it never sends commands, but stewards can play
 incident replays on it.
 
+A new league is "verified" the first time an agent of one of its league admins joins the league's session in
+iRacing while its operator is session admin. Until then the agent can't open a league session for it (an AI race
+joins a session you open on the league's page).
+
 Notifications come as small windows at the bottom right of the screen iRacing is on. They never take the focus
 from the sim; a click opens the agent. In exclusive fullscreen, iRacing hides them.
 
