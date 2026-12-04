@@ -856,7 +856,7 @@
         },
         "operatorIsAdmin": {
           "type": "boolean",
-          "description": "The operator is session admin in this session (DriverIsAdmin from the session info). An unverified league is verified by an agent of one of its league admins in a session of that iRacing league with this true (spec-feedback 64). Optional (agent 0.15 and newer); absent means not known."
+          "description": "The operator is session admin in this session (DriverIsAdmin from the session info), and only in iRacing's own league session: false when the operator named the league (a hosted session). An unverified league is verified by an agent of one of its league admins in a session of that iRacing league with this true (spec-feedback 64). Optional (agent 0.15 and newer); absent means not known."
         }
       }
     },
