@@ -377,6 +377,14 @@ public sealed class AgentHost : IStatusSink
             });
         }
 
+        // Admin rights given or taken in the same session: the server verifies a league by them, so it hears at once.
+        if (_identity is { } known && _sim.IsConnected && _sim.Session is { } current && current.SubSessionId == known.SubSessionId
+            && current.DriverIsAdmin != known.OperatorIsAdmin)
+        {
+            _identity = known with { OperatorIsAdmin = current.DriverIsAdmin };
+            _ = SendHelloAsync(CancellationToken.None);
+        }
+
         if (state != AgentState.Active || _sim.Session is not { } session || _sim.Frame is not { } frame)
         {
             return;
@@ -405,7 +413,8 @@ public sealed class AgentHost : IStatusSink
             _server.Send(message);
             if (e.Data is SessionChangeData s)
             {
-                _identity = new SessionIdentity(s.LeagueId > 0 ? s.LeagueId : _identity?.LeagueId ?? 0, s.SeasonId, s.SessionId, s.SubSessionId, s.Num, s.Type);
+                _identity = new SessionIdentity(s.LeagueId > 0 ? s.LeagueId : _identity?.LeagueId ?? 0, s.SeasonId, s.SessionId, s.SubSessionId, s.Num, s.Type,
+                    session.DriverIsAdmin);
                 // The server binds by identity: tell it (the answer may move the agent to another session).
                 _ = SendHelloAsync(CancellationToken.None);
             }

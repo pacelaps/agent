@@ -100,13 +100,28 @@ public sealed class AgentHostTests
         Assert.Equal(AgentState.Active, _host.States.State);
         var hello = Assert.Single(_server.Hellos);
         Assert.Equal(AgentState.Ready, hello.State);
-        Assert.Equal(new SessionChangeData(12345, 6789, 111, 222, 2, "Race"), hello.Session);
+        Assert.Equal(new SessionChangeData(12345, 6789, 111, 222, 2, "Race") { OperatorIsAdmin = true }, hello.Session);
+        Assert.Contains("\"operatorIsAdmin\":true", ContractJson.Serialize(hello), StringComparison.Ordinal);
         ContractSchemas.AssertValid("agent-messages.schema.json", ContractJson.Serialize(hello));
         var hellos = new[] { hello };
         Assert.Equal("Example Operator", hellos[0].Operator!.Name);
         Assert.Equal(ChannelReadiness.Ready, hellos[0].Channels!.Typed);
         Assert.Equal(1, _host.Executor.Epoch);
         Assert.True(_host.IsExecutor);
+    }
+
+    [Fact]
+    public async Task A_change_of_admin_rights_in_the_same_session_sends_a_new_hello()
+    {
+        // The server verifies a league by its admin's agent (spec-feedback 64): rights given later must reach it.
+        await Activate();
+        _sim.Session = _sim.Session! with { DriverIsAdmin = false };
+        _host.Tick();
+
+        Assert.Equal(2, _server.Hellos.Count);
+        Assert.False(_server.Hellos[1].Session!.OperatorIsAdmin);
+        _host.Tick();
+        Assert.Equal(2, _server.Hellos.Count);
     }
 
     [Fact]

@@ -145,7 +145,8 @@ public sealed class SelfTestRunner
             return Done(false);
         }
 
-        identity = new SessionIdentity(leagueId, session.SeasonId, session.SessionId, session.SubSessionId, frame.SessionNum, session.TypeOf(frame.SessionNum));
+        identity = new SessionIdentity(leagueId, session.SeasonId, session.SessionId, session.SubSessionId, frame.SessionNum, session.TypeOf(frame.SessionNum),
+            session.DriverIsAdmin);
         SessionCheck check;
         try
         {
