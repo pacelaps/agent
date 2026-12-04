@@ -632,9 +632,10 @@ For class names and colours from iRacing. Runner: console `classes-record`
   - **Consequence:** official class ids can be collected from AI races, without a league session. More classes follow
     in further AI races (MX-5, GR86, BMW M2, Clio, FF1600, F4; then the oval classes).
   - **Recording:** `docs/recordings/classes-20261203-223308Z.jsonl` (local, not committed).
-- **Open: AI drivers** (added 2026-12-04). Snapshots now send `isAI` from `CarIsAI`, and the server keeps AI cars out of
-  the roster (30 AI drivers joined the test league's roster on 2026-12-03). `classes-record` now writes `ai` per car
-  and `aiCars` per class: the next AI race should show `ai: true` for every AI car and false for the user's.
+- **AI drivers** (2026-12-04, an AI race at Lime Rock Park with the classes of part 4, practice only): pass.
+  Snapshots send `isAI` from `CarIsAI`, and the server keeps AI cars out of the roster (30 AI drivers joined the test
+  league's roster on 2026-12-03). `CarIsAI` was 1 for all six AI cars and 0 for the user's own car (#18, GT3 Class).
+  - **Recording:** `docs/recordings/classes-20261204-082030Z.jsonl` (local, not committed).
 
 ## Results check: iRacing's results through the finish (added 2026-11-03)
 
