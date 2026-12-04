@@ -146,7 +146,8 @@ public sealed class SelfTestRunner
         }
 
         identity = new SessionIdentity(leagueId, session.SeasonId, session.SessionId, session.SubSessionId, frame.SessionNum, session.TypeOf(frame.SessionNum),
-            session.DriverIsAdmin);
+            // Only in iRacing's own league session: a league id the operator named proves nothing (spec-feedback 64).
+            session.DriverIsAdmin && session.LeagueId > 0);
         SessionCheck check;
         try
         {

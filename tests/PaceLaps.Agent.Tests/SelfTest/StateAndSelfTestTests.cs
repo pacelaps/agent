@@ -192,7 +192,8 @@ public sealed class SelfTestRunnerTests
 
         Assert.True(report.Passed, report.FirstFailure);
         Assert.Contains("no iRacing session ids (hosted AI session)", report.Steps[1].Detail, StringComparison.Ordinal);
-        Assert.Equal(new SessionIdentity(1, 6789, 0, 0, 2, "Race", OperatorIsAdmin: true), report.Identity);
+        // The league named by the operator proves nothing about admin rights in it (spec-feedback 64).
+        Assert.Equal(new SessionIdentity(1, 6789, 0, 0, 2, "Race", OperatorIsAdmin: false), report.Identity);
     }
 
     [Fact]
