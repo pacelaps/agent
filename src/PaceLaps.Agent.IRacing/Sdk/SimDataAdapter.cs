@@ -95,7 +95,7 @@ public sealed class SimDataAdapter : ISimData, ISimFrames
             ? track with { SectorStarts = s.SectorStarts }
             : null,
         Cars = s.Cars.Select(c => new SimCar(c.CarIdx, c.CarNumber, c.ClassId, c.IsPaceCar, c.IsSpectator, c.UserId,
-            c.IsPaceCar ? null : c.CurDriverIncidentCount, c.ClassShortName, c.ClassColor, c.CarScreenName)).ToList(),
+            c.IsPaceCar ? null : c.CurDriverIncidentCount, c.ClassShortName, c.ClassColor, c.CarScreenName, c.IsAI)).ToList(),
         Results = s.Results,
         SessionTypes = s.Sessions.Where(x => x.Type is not null).GroupBy(x => x.Num).ToDictionary(g => g.Key, g => g.First().Type!),
     };

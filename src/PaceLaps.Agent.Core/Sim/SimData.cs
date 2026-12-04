@@ -9,7 +9,7 @@ namespace PaceLaps.Agent.Core.Sim;
 /// <param name="ClassColour">CarClassColor as the session info gives it, 0xrrggbb.</param>
 /// <param name="Model">CarScreenName, the car model.</param>
 public sealed record SimCar(int CarIdx, string Number, int ClassId, bool IsPaceCar, bool IsSpectator, int CustId, int? Incidents,
-    string? ClassName = null, string? ClassColour = null, string? Model = null);
+    string? ClassName = null, string? ClassColour = null, string? Model = null, bool IsAI = false);
 
 /// <summary>The layout being raced (session info WeekendInfo). Id is iRacing's TrackID, one per layout.</summary>
 public sealed record SimTrack(int Id, string Name, string Config, double? LengthM)

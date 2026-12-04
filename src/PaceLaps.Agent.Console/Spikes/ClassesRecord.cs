@@ -48,6 +48,7 @@ internal static class ClassesRecord
                 carScreenNameShort = d.CarScreenNameShort,
                 pace = d.CarIsPaceCar == 1,
                 spectator = d.IsSpectator == 1,
+                ai = d.CarIsAI == 1,
             }).ToArray();
             var classes = cars.Where(c => !c.pace && !c.spectator).GroupBy(c => c.classId).OrderBy(g => g.Key).Select(g => new
             {
@@ -55,6 +56,7 @@ internal static class ClassesRecord
                 names = g.Select(c => c.classShortName).Distinct().ToArray(),
                 colours = g.Select(c => c.classColor).Distinct().ToArray(),
                 cars = g.Count(),
+                aiCars = g.Count(c => c.ai),
                 carModels = g.Select(c => c.carScreenName).Distinct().ToArray(),
             }).ToArray();
             var line = Json(new
@@ -88,7 +90,7 @@ internal static class ClassesRecord
                 Console.WriteLine($"  Classes ({weekend?.EventType}, league {weekend?.LeagueID}):");
                 foreach (var c in classes)
                 {
-                    Console.WriteLine($"    {c.id}: name {string.Join(" / ", c.names.Select(n => $"\"{n}\""))}, colour {string.Join(" / ", c.colours)}, {c.cars} cars ({string.Join(", ", c.carModels)})");
+                    Console.WriteLine($"    {c.id}: name {string.Join(" / ", c.names.Select(n => $"\"{n}\""))}, colour {string.Join(" / ", c.colours)}, {c.cars} cars, {c.aiCars} AI ({string.Join(", ", c.carModels)})");
                 }
             }
         }

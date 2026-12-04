@@ -98,6 +98,11 @@ public sealed record SnapshotCar
     public required int PosClass { get; init; }
     public required int PosOverall { get; init; }
     public required bool IsPaceCar { get; init; }
+
+    /// <summary>An AI driver (CarIsAI); sent only as true, so the server keeps AI cars out of the roster.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("isAI")]
+    public bool? IsAI { get; init; }
+
     public int? Incidents { get; init; }
     public required bool Connected { get; init; }
 
