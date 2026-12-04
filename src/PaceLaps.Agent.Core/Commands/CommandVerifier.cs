@@ -68,7 +68,7 @@ public static class CommandVerifier
 
     /// <summary>
     /// Why a command must not be sent now, or null. advance: only on live telemetry (<paramref name="now"/> a fresh frame,
-    /// the sim connected), only from the session it names, and only to a later one. Past that session it is not refused
+    /// the sim connected), only in the event it names (if it names one), from the session it names, and only to a later one. Past that session it is not refused
     /// here: <see cref="AlreadyInEffect"/> reports it done.
     /// </summary>
     public static string? Refused(RenderedCommand command, SimSession? session, SimFrame? now, bool connected)
@@ -81,6 +81,12 @@ public static class CommandVerifier
         if (!connected || now is null)
         {
             return "no live telemetry from the sim";
+        }
+
+        // A late command from an earlier event must not end a session of this one (it would look like "already past").
+        if (command.SubSessionId is { } subSession && session?.SubSessionId != subSession)
+        {
+            return session is null ? "the event is unknown" : $"the sim is in another event ({session.SubSessionId}, not {subSession})";
         }
 
         if (now.SessionNum > from)

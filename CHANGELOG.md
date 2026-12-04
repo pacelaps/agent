@@ -7,6 +7,7 @@ heading is `## <version> – <yyyy-mm-dd>`; `scripts/upload-downloads.ps1` publi
 ## Unreleased
 
 - AI drivers no longer join your league's roster. They still show in race control and the results.
+- Advance session can't end a session of a later event, even if the command arrives late.
 
 ## 0.14.1 – 2026-12-04
 
