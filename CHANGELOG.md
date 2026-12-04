@@ -4,7 +4,7 @@ What changed in each release of the PaceLaps agent, for the people who run it. T
 heading is `## <version> – <yyyy-mm-dd>`; `scripts/upload-downloads.ps1` publishes this file as
 `agent/changelog.json` for the website's download page, so keep the format.
 
-## Unreleased
+## 0.14.2 – 2026-12-04
 
 - AI drivers no longer join your league's roster. They still show in race control and the results.
 - Advance session can't end a session of a later event, even if the command arrives late.
