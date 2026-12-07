@@ -79,4 +79,6 @@ jobs:
           $failed = $false
           try { Assert-Signature -File "$dir/$name" -PublicKey "$dir/test.pub" } catch { $failed = $true }
           if (-not $failed) { throw 'a changed zip passed the signature check' }
+          # The check above left minisign's failure code behind; the step itself passed.
+          exit 0
 
