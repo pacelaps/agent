@@ -1,7 +1,8 @@
 name: Downloads
 
-# Publishes an existing GitHub release on downloads.pacelaps.com (Cloudflare R2), for releases made before the
-# release workflow did it, or to repeat a failed upload. Actions > Downloads > Run workflow, with the tag (v0.12.0).
+# Publishes a signed GitHub release on downloads.pacelaps.com (Cloudflare R2): started by scripts/sign-release.ps1
+# once the zip's signature is attached, or by hand to repeat a failed upload (Actions > Downloads > Run workflow, with
+# the tag, v0.12.0). A release without zip.minisig is refused.
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +26,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           if ($env:TAG -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "'$env:TAG' is not a tag like v1.2.3" }
-          gh release download $env:TAG --pattern '*.zip' --pattern '*.zip.sha256' --dir artifacts
+          gh release download $env:TAG --pattern '*.zip' --pattern '*.zip.sha256' --pattern '*.zip.minisig' --dir artifacts
           $published = gh release view $env:TAG --json publishedAt --jq .publishedAt
           "PUBLISHED=$published" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 

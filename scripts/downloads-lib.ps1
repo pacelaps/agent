@@ -46,3 +46,33 @@ function ConvertFrom-Changelog {
     }
     return @($releases | ForEach-Object { [ordered]@{ version = $_.version; date = $_.date; changes = @($_.changes) } })
 }
+
+# Throws unless the checksum file ("<sha256>  <file name>") matches the file.
+function Assert-Checksum {
+    param([string] $File, [string] $Sum)
+    foreach ($f in @($File, $Sum)) {
+        if (-not (Test-Path $f)) {
+            throw "$f not found"
+        }
+    }
+    $hash = (Get-FileHash $File -Algorithm SHA256).Hash.ToLowerInvariant()
+    $listed = ((Get-Content $Sum -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
+    if ($listed -ne $hash) {
+        throw "$Sum says $listed, the file is $hash"
+    }
+}
+
+# Throws unless File.minisig is a good minisign signature of the file by the key in PublicKey (minisign.pub).
+function Assert-Signature {
+    param([string] $File, [string] $PublicKey)
+    if (-not (Test-Path "$File.minisig")) {
+        throw "$File.minisig not found: sign the release on the signing PC (scripts/sign-release.ps1)"
+    }
+    $ErrorActionPreference = 'Continue' # Windows PowerShell turns redirected stderr into errors
+    $out = & minisign -V -q -p $PublicKey -m $File 2>&1
+    $failed = $LASTEXITCODE -ne 0
+    $ErrorActionPreference = 'Stop'
+    if ($failed) {
+        throw "The signature of $File does not verify against $PublicKey`: $out"
+    }
+}

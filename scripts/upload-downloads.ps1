@@ -6,8 +6,10 @@
 #   ./scripts/upload-downloads.ps1 -Version 0.12.0 -DryRun               # writes latest.json, prints the uploads
 #
 # Bucket layout:
-#   agent/<version>/pacelaps-agent-<version>-win-x64.zip (+ .sha256)   kept for good, cached for a year
-#   agent/latest.zip, agent/latest.zip.sha256, agent/latest.json        the newest release, cached for 5 minutes
+#   agent/<version>/pacelaps-agent-<version>-win-x64.zip (+ .sha256, .minisig)   kept for good, cached for a year
+#   agent/latest.zip (+ .sha256, .minisig), agent/latest.json                    the newest release, cached for 5 minutes
+# A release goes out only with its minisign signature (scripts/sign-release.ps1, on the signing PC); -DryRun goes
+# without one.
 #   agent/changelog.json                                                CHANGELOG.md's releases, cached for 5 minutes
 # A version with a suffix (1.0.0-rc.1) is uploaded under its own folder only; latest stays where it is.
 # The bucket stays in Cloudflare's free tier (10 GB): only the newest -KeepVersions versions stay (about 47 MB each;
@@ -41,6 +43,7 @@ if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
 $name = "pacelaps-agent-$Version-win-x64.zip"
 $zip = Join-Path $Artifacts $name
 $sum = "$zip.sha256"
+$sig = "$zip.minisig"
 foreach ($file in @($zip, $sum)) {
     if (-not (Test-Path $file)) {
         throw "$file not found: run scripts/publish.ps1 -Version $Version first"
@@ -48,10 +51,11 @@ foreach ($file in @($zip, $sum)) {
 }
 
 # The checksum file says "<sha256>  <file name>"; check it against the zip before anything goes out.
+Assert-Checksum -File $zip -Sum $sum
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-$listed = ((Get-Content $sum -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
-if ($listed -ne $hash) {
-    throw "$sum says $listed, the zip is $hash"
+$signed = Test-Path $sig
+if (-not $signed -and -not $DryRun) {
+    throw "$sig not found: sign the release first (scripts/sign-release.ps1 -Version $Version)"
 }
 
 $isLatest = -not $Version.Contains('-')
@@ -67,6 +71,7 @@ $latest = [ordered]@{
     url        = "$PublicBase/$key"
     sha256     = $hash
     size       = (Get-Item $zip).Length
+    signature  = "$PublicBase/$key.minisig"
 }
 $json = Join-Path $Artifacts 'latest.json'
 [IO.File]::WriteAllText($json, ($latest | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
@@ -89,10 +94,14 @@ $uploads = @(
     @{ File = $zip; Key = $key; Type = 'application/zip'; Cache = $forever },
     @{ File = $sum; Key = "$key.sha256"; Type = 'text/plain; charset=utf-8'; Cache = $forever }
 )
+if ($signed) {
+    $uploads += @{ File = $sig; Key = "$key.minisig"; Type = 'text/plain; charset=utf-8'; Cache = $forever }
+}
 if ($isLatest) {
     $uploads += @(
         @{ File = $zip; Key = 'agent/latest.zip'; Type = 'application/zip'; Cache = $short; Disposition = "attachment; filename=`"$name`"" },
         @{ File = $sum; Key = 'agent/latest.zip.sha256'; Type = 'text/plain; charset=utf-8'; Cache = $short },
+        @{ File = $sig; Key = 'agent/latest.zip.minisig'; Type = 'text/plain; charset=utf-8'; Cache = $short },
         @{ File = $json; Key = 'agent/latest.json'; Type = 'application/json'; Cache = $short }
     )
 }
