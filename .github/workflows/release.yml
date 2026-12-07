@@ -1,9 +1,9 @@
 name: Release
 
 # Push a tag like v0.5.0 on main: the tests run, the package is built with that version and attached to a GitHub
-# release with its SHA-256 checksum. Versions below 1.0 and versions with a suffix (v1.0.0-rc.1) are prereleases.
-# Then, on the signing PC: scripts/sign-release.ps1 -Version 0.5.0 signs it and starts downloads.yml, which publishes
-# it on downloads.pacelaps.com. The signing key is never in CI.
+# release with its SHA-256 checksum, then downloads.yml signs it (minisign, in its own job: the build never sees the
+# key) and publishes it on downloads.pacelaps.com. Versions below 1.0 and versions with a suffix (v1.0.0-rc.1) are
+# prereleases.
 on:
   push:
     tags:
@@ -39,3 +39,13 @@ jobs:
           if ($version.StartsWith('0.') -or $version.Contains('-')) { $flags += '--prerelease' }
           $assets = Get-ChildItem artifacts -File | Where-Object { $_.Name -like '*.zip' -or $_.Name -like '*.zip.sha256' } | ForEach-Object { $_.FullName }
           gh release create $env:GITHUB_REF_NAME @assets --title "Agent $version" --notes "Unzip, start pacelaps-agent.exe and follow README.txt. The program is not signed yet: Windows SmartScreen asks once (More info, Run anyway). Check the zip's signature with minisign and minisign.pub (pacelaps.com/download)." @flags
+
+  # Signs the release and publishes it on downloads.pacelaps.com (Cloudflare R2), with the key only that job gets.
+  downloads:
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/downloads.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit

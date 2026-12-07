@@ -66,7 +66,7 @@ function Assert-Checksum {
 function Assert-Signature {
     param([string] $File, [string] $PublicKey)
     if (-not (Test-Path "$File.minisig")) {
-        throw "$File.minisig not found: sign the release on the signing PC (scripts/sign-release.ps1)"
+        throw "$File.minisig not found: sign the release first (scripts/sign-release.ps1)"
     }
     $ErrorActionPreference = 'Continue' # Windows PowerShell turns redirected stderr into errors
     $out = & minisign -V -q -p $PublicKey -m $File 2>&1

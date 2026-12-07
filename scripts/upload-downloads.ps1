@@ -8,7 +8,7 @@
 # Bucket layout:
 #   agent/<version>/pacelaps-agent-<version>-win-x64.zip (+ .sha256, .minisig)   kept for good, cached for a year
 #   agent/latest.zip (+ .sha256, .minisig), agent/latest.json                    the newest release, cached for 5 minutes
-# A release goes out only with its minisign signature (scripts/sign-release.ps1, on the signing PC); -DryRun goes
+# A release goes out only with its minisign signature (scripts/sign-release.ps1, in downloads.yml); -DryRun goes
 # without one.
 #   agent/changelog.json                                                CHANGELOG.md's releases, cached for 5 minutes
 # A version with a suffix (1.0.0-rc.1) is uploaded under its own folder only; latest stays where it is.
@@ -55,7 +55,7 @@ Assert-Checksum -File $zip -Sum $sum
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 $signed = Test-Path $sig
 if (-not $signed -and -not $DryRun) {
-    throw "$sig not found: sign the release first (scripts/sign-release.ps1 -Version $Version)"
+    throw "$sig not found: sign the release first (scripts/sign-release.ps1)"
 }
 
 $isLatest = -not $Version.Contains('-')

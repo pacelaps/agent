@@ -1,9 +1,18 @@
 name: Downloads
 
-# Publishes a signed GitHub release on downloads.pacelaps.com (Cloudflare R2): started by scripts/sign-release.ps1
-# once the zip's signature is attached, or by hand to repeat a failed upload (Actions > Downloads > Run workflow, with
-# the tag, v0.12.0). A release without zip.minisig is refused.
+# Signs a GitHub release and publishes it on downloads.pacelaps.com (Cloudflare R2). The release workflow calls it after
+# building; run it by hand to repeat a failed upload (Actions > Downloads > Run workflow, with the tag, v0.12.0).
+#
+# Only this job holds the signing key: the environment "release" (Settings > Environments) has the secret MINISIGN_KEY
+# (a minisign secret key made without a password, minisign -G -W) and lets only v* tags and main use it. The build job
+# never sees the key. minisign comes from Ubuntu's package archive. The signature is checked against minisign.pub in
+# this repository (also on pacelaps.com/download) before anything goes out; a release signed before stays as it is.
 on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       tag:
@@ -11,13 +20,17 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   downloads:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    environment: release
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install minisign
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq minisign
 
       - name: Fetch the release
         shell: pwsh
@@ -29,6 +42,14 @@ jobs:
           gh release download $env:TAG --pattern '*.zip' --pattern '*.zip.sha256' --pattern '*.zip.minisig' --dir artifacts
           $published = gh release view $env:TAG --json publishedAt --jq .publishedAt
           "PUBLISHED=$published" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Sign
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+        run: ./scripts/sign-release.ps1 -Version $env:TAG.TrimStart('v') -Artifacts artifacts
 
       - name: Upload
         shell: pwsh

@@ -48,3 +48,35 @@ jobs:
             artifacts/*.zip
             artifacts/*.zip.sha256
           retention-days: 7
+
+  # Release signing (downloads.yml) with a throwaway key: sign a dummy zip, check the signature, and the upload's dry run
+  # with it. The real key never comes near this job.
+  signing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install minisign
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+
+      - name: Sign a dummy release
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'sign-check'
+          New-Item -ItemType Directory $dir | Out-Null
+          & minisign -G -W -p "$dir/test.pub" -s "$dir/test.key"
+          if ($LASTEXITCODE -ne 0) { throw 'minisign -G failed' }
+          $name = 'pacelaps-agent-0.0.1-win-x64.zip'
+          [IO.File]::WriteAllText("$dir/$name", 'not a real package')
+          $hash = (Get-FileHash "$dir/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$dir/$name.sha256", "$hash  $name")
+          $env:MINISIGN_KEY = Get-Content "$dir/test.key" -Raw
+          ./scripts/sign-release.ps1 -Version 0.0.1 -Artifacts $dir -PublicKey "$dir/test.pub" -NoUpload
+          if (-not (Test-Path "$dir/$name.minisig")) { throw 'no signature written' }
+          # A changed zip must fail the check.
+          [IO.File]::AppendAllText("$dir/$name", 'x')
+          . ./scripts/downloads-lib.ps1
+          $failed = $false
+          try { Assert-Signature -File "$dir/$name" -PublicKey "$dir/test.pub" } catch { $failed = $true }
+          if (-not $failed) { throw 'a changed zip passed the signature check' }
+
