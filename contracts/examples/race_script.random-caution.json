@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "random-caution",
+  "name": "Random caution in the middle third",
+  "description": "A full course yellow with a 50 % chance somewhere between minutes 20 and 40, or a plain yellow on laps 8 to 15 with a chance of 1 in 4.",
+  "version": 1,
+  "state": "draft",
+  "lines": [
+    {
+      "id": "random-fcy",
+      "when": { "at": "random_minutes", "from": 20, "to": 40, "chance": 0.5 },
+      "do": { "action": "start_procedure", "procedure": "custom-safety-car" },
+      "warnSeconds": 20
+    },
+    {
+      "id": "random-yellow",
+      "when": { "at": "random_laps", "from": 8, "to": 15, "chance": 0.25 },
+      "do": { "action": "command", "command": "yellow", "args": { "message": "Debris on track" } }
+    },
+    {
+      "id": "green-after",
+      "when": { "at": "minute", "minute": 45.5 },
+      "do": { "action": "press", "button": "Green flag" },
+      "ifBusy": "run"
+    }
+  ]
+}

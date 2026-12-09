@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pacelaps.com/schemas/race-script.schema.json",
+  "title": "Race script document",
+  "description": "A league's race script (spec-feedback 67): lines of when and what that the server runs in a session's race, kept apart from procedures. Each line fires once per race: at a lap, laps to go, minutes after the green, minutes to go, or at a random point in a window with a chance; it starts a procedure, presses a button of the running procedure, sends an iRacing command or a message to PaceLaps screens. Unknown fields are rejected. Semantic checks (unique line ids, windows from <= to, the procedure exists, the league's enabled commands) live in the web service's validator.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "version", "state", "lines"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 64 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 500 },
+    "version": { "type": "integer", "minimum": 1 },
+    "state": { "enum": ["draft", "published"] },
+    "lines": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/line" } }
+  },
+  "$defs": {
+    "line": {
+      "type": "object",
+      "required": ["id", "when", "do"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 40, "description": "Unique in the script; the audit log names lines by it." },
+        "when": { "$ref": "#/$defs/when" },
+        "do": { "$ref": "#/$defs/do" },
+        "warnSeconds": { "type": "integer", "minimum": 0, "maximum": 600, "description": "Race control warns the stewards this long before, with Skip. Default 30 for start_procedure and yellow, 0 otherwise." },
+        "ifBusy": { "enum": ["skip", "run"], "description": "While a caution is out or a procedure runs: skip the line, or run it anyway. Default skip for start_procedure and yellow, run otherwise." }
+      }
+    },
+    "when": {
+      "type": "object",
+      "required": ["at"],
+      "properties": { "at": { "enum": ["lap", "laps_left", "minute", "minutes_left", "random_laps", "random_minutes"] } },
+      "allOf": [
+        { "if": { "properties": { "at": { "const": "lap" } } }, "then": { "required": ["lap"], "additionalProperties": false, "properties": { "at": {}, "lap": { "type": "integer", "minimum": 1, "maximum": 9999, "description": "When the leader starts this lap of the race." } } } },
+        { "if": { "properties": { "at": { "const": "laps_left" } } }, "then": { "required": ["laps"], "additionalProperties": false, "properties": { "at": {}, "laps": { "type": "integer", "minimum": 1, "maximum": 9999, "description": "When the leader starts the lap with this many laps to go, this one included (lap races only)." } } } },
+        { "if": { "properties": { "at": { "const": "minute" } } }, "then": { "required": ["minute"], "additionalProperties": false, "properties": { "at": {}, "minute": { "type": "number", "minimum": 0, "maximum": 1440, "description": "Minutes after the race's green flag." } } } },
+        { "if": { "properties": { "at": { "const": "minutes_left" } } }, "then": { "required": ["minutes"], "additionalProperties": false, "properties": { "at": {}, "minutes": { "type": "number", "exclusiveMinimum": 0, "maximum": 1440, "description": "Minutes before the end of a timed race." } } } },
+        { "if": { "properties": { "at": { "const": "random_laps" } } }, "then": { "required": ["from", "to", "chance"], "additionalProperties": false, "properties": { "at": {}, "from": { "type": "integer", "minimum": 1, "maximum": 9999 }, "to": { "type": "integer", "minimum": 1, "maximum": 9999, "description": "The leader's laps from..to, both included: the line fires at a random point while the leader runs them." }, "chance": { "$ref": "#/$defs/chance" } } } },
+        { "if": { "properties": { "at": { "const": "random_minutes" } } }, "then": { "required": ["from", "to", "chance"], "additionalProperties": false, "properties": { "at": {}, "from": { "type": "number", "minimum": 0, "maximum": 1440 }, "to": { "type": "number", "minimum": 0, "maximum": 1440, "description": "Minutes after the green, from..to: the line fires at a random time between them." }, "chance": { "$ref": "#/$defs/chance" } } } }
+      ]
+    },
+    "chance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The probability that the line fires at all, rolled once at the race's green: 0.5 is 50 %." },
+    "do": {
+      "type": "object",
+      "required": ["action"],
+      "properties": { "action": { "enum": ["start_procedure", "press", "command", "message"] } },
+      "allOf": [
+        { "if": { "properties": { "action": { "const": "start_procedure" } } }, "then": { "required": ["procedure"], "additionalProperties": false, "properties": { "action": {}, "procedure": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 64, "description": "The id of a published procedure of the league; it starts as if a steward had started it." } } } },
+        { "if": { "properties": { "action": { "const": "press" } } }, "then": { "required": ["button"], "additionalProperties": false, "properties": { "action": {}, "button": { "type": "string", "minLength": 1, "maxLength": 40, "description": "A button the running procedure shows at that moment; nothing happens otherwise." } } } },
+        { "if": { "properties": { "action": { "const": "command" } } }, "then": { "required": ["command"], "additionalProperties": false, "properties": { "action": {}, "command": { "enum": ["yellow", "pit_close", "pit_open", "announce"] }, "args": { "type": "object", "description": "The command's parameters (command.schema.json): yellow's optional message, announce's text." } } } },
+        { "if": { "properties": { "action": { "const": "message" } } }, "then": { "required": ["text", "affects"], "additionalProperties": false, "properties": {
+          "action": {},
+          "text": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "type": { "enum": ["flag", "safety_car", "info"], "description": "Message type. Default info." },
+          "affects": { "$ref": "common.schema.json#/$defs/audience" },
+          "sticky": { "type": "boolean" },
+          "colour": { "$ref": "common.schema.json#/$defs/callColour" }
+        } } }
+      ]
+    }
+  }
+}

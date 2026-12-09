@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "window-backwards",
+  "name": "A window that ends before it starts",
+  "version": 1,
+  "state": "draft",
+  "lines": [
+    { "id": "late", "when": { "at": "random_laps", "from": 15, "to": 8, "chance": 0.5 }, "do": { "action": "command", "command": "yellow" } }
+  ]
+}

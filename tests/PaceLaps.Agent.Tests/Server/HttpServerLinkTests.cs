@@ -113,6 +113,56 @@ public sealed class HttpServerLinkTests
         ContractSchemas.AssertValid("device-messages.schema.json", _api.Bodies("/api/v1/agent/clock").Single());
     }
 
+    private HttpServerLink LinkAnswering(Func<string, (HttpStatusCode, string)> answer)
+    {
+        _api.Answer = (path, _) => answer(path);
+        return new HttpServerLink(new HttpServerLinkOptions { BaseUrl = new Uri("http://localhost:8081/"), AgentId = "agt_01", Token = "secret-token" },
+            _clock, handler: _api);
+    }
+
+    [Fact]
+    public async Task The_realtime_key_comes_from_the_agent_api_with_the_token()
+    {
+        var link = LinkAnswering(path => path == "/api/v1/agent/realtime"
+            ? (HttpStatusCode.OK, ContractSchemas.Example("realtime_config.json"))
+            : (HttpStatusCode.Unauthorized, "password needed"));
+
+        Assert.Equal("119dfaea58473f7f3343", await link.ReadRealtimeKeyAsync(_ct));
+        var request = Assert.Single(_api.Requests);
+        Assert.Equal(("GET", "/api/v1/agent/realtime", "Bearer secret-token"), (request.Method, request.Path, request.Auth));
+    }
+
+    [Fact]
+    public async Task A_server_without_the_realtime_call_gives_the_key_on_its_start_page()
+    {
+        var link = LinkAnswering(path => path == "/"
+            ? (HttpStatusCode.OK, """<html><head><meta name="reverb-key" content="pageKey42"></head></html>""")
+            : (HttpStatusCode.NotFound, "{}"));
+
+        Assert.Equal("pageKey42", await link.ReadRealtimeKeyAsync(_ct));
+        Assert.Equal(["/api/v1/agent/realtime", "/"], _api.Requests.Select(r => r.Path));
+    }
+
+    [Fact]
+    public async Task A_refused_realtime_call_is_reported_not_worked_around()
+    {
+        var link = LinkAnswering(path => (HttpStatusCode.Unauthorized, """{"message":"Unauthenticated."}"""));
+
+        var e = await Assert.ThrowsAsync<ServerRefusedException>(() => link.ReadRealtimeKeyAsync(_ct));
+        Assert.Equal(HttpStatusCode.Unauthorized, e.Status);
+        Assert.Single(_api.Requests);
+    }
+
+    [Theory]
+    [InlineData("""{"v":1,"kind":"realtime_config","key":"abc\"><script>"}""")]
+    [InlineData("""{"v":1,"kind":"realtime_config","key":""}""")]
+    public async Task A_realtime_key_outside_the_contract_is_refused(string answer)
+    {
+        var link = LinkAnswering(_ => (HttpStatusCode.OK, answer));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => link.ReadRealtimeKeyAsync(_ct));
+    }
+
     [Fact]
     public async Task Events_are_acknowledged()
     {

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "zero-chance",
+  "name": "A random line that can never fire",
+  "version": 1,
+  "state": "draft",
+  "lines": [
+    { "id": "never", "when": { "at": "random_laps", "from": 3, "to": 5, "chance": 0 }, "do": { "action": "command", "command": "yellow" } }
+  ]
+}

@@ -16,6 +16,7 @@
     "command.": "command.schema.json",
     "message": "message.schema.json",
     "procedure": "procedure.schema.json",
+    "race_script": "race-script.schema.json",
     "event": "agent-messages.schema.json",
     "clock_": "device-messages.schema.json",
     "state_snapshot": "device-messages.schema.json",
@@ -25,6 +26,8 @@
     "heartbeat": "agent-messages.schema.json",
     "command_status": "agent-messages.schema.json",
     "pairing_": "agent-pairing.schema.json",
-    "penalty_catalog": "penalty-catalog.schema.json"
+    "penalty_catalog": "penalty-catalog.schema.json",
+    "screen_test": "device-messages.schema.json",
+    "realtime_config": "agent-server.schema.json"
   }
 }

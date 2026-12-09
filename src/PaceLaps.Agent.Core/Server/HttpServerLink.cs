@@ -437,13 +437,26 @@ public sealed partial class HttpServerLink : IServerLink, IAsyncDisposable
         return doc.RootElement.GetProperty("auth").GetString() ?? throw new InvalidDataException("no auth in the channel authorization");
     }
 
-    private async Task<string> ReadRealtimeKeyAsync(CancellationToken ct)
+    /// <summary>
+    /// The realtime server's public key: from the Agent API, or from the start page's reverb-key meta tag on a
+    /// server without GET realtime (before 2026-12-09). Internal for tests.
+    /// </summary>
+    internal async Task<string> ReadRealtimeKeyAsync(CancellationToken ct)
     {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(_options.RequestTimeout);
-        var page = await _http.GetStringAsync("/", timeout.Token).ConfigureAwait(false);
-        var match = RealtimeKeyMeta().Match(page);
-        return match.Success ? match.Groups[1].Value : throw new InvalidDataException("the start page has no reverb-key meta tag; pass --realtime-key");
+        try
+        {
+            var config = await RequestAsync<RealtimeConfigMessage>(HttpMethod.Get, "api/v1/agent/realtime", null, _options.RequestTimeout, ct).ConfigureAwait(false);
+            var key = config?.Key ?? "";
+            return RealtimeKeyShape().IsMatch(key) ? key : throw new InvalidDataException("the server's realtime key is not letters and digits");
+        }
+        catch (ServerRefusedException e) when (e.Status == HttpStatusCode.NotFound)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(_options.RequestTimeout);
+            var page = await _http.GetStringAsync("/", timeout.Token).ConfigureAwait(false);
+            var match = RealtimeKeyMeta().Match(page);
+            return match.Success ? match.Groups[1].Value : throw new InvalidDataException("the start page has no reverb-key meta tag; pass --realtime-key");
+        }
     }
 
     private Task<T?> PostAsync<T>(string path, object message, CancellationToken ct) where T : class =>
@@ -546,8 +559,11 @@ public sealed partial class HttpServerLink : IServerLink, IAsyncDisposable
         Reconnected?.Invoke();
     }
 
-    [GeneratedRegex("name=\"reverb-key\" content=\"([^\"]+)\"")]
+    [GeneratedRegex("name=\"reverb-key\" content=\"([A-Za-z0-9]{1,64})\"")]
     private static partial Regex RealtimeKeyMeta();
+
+    [GeneratedRegex("^[A-Za-z0-9]{1,64}$")]
+    private static partial Regex RealtimeKeyShape();
 }
 
 /// <summary>The server answered with a 4xx status: it read the request and refused it.</summary>

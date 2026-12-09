@@ -1,0 +1,71 @@
+{
+  "v": 1,
+  "kind": "penalty_catalog",
+  "entries": [
+    {
+      "code": "WARN",
+      "name": "Warning",
+      "action": null,
+      "explanation": "An official warning from race control. No penalty this time, but it's on record."
+    },
+    {
+      "code": "T5",
+      "name": "5-second time penalty",
+      "action": "time",
+      "action_seconds": 5,
+      "explanation": "5 seconds are added to your race time. Keep racing.",
+      "points": 1
+    },
+    {
+      "code": "T10",
+      "name": "10-second time penalty",
+      "action": "time",
+      "action_seconds": 10,
+      "explanation": "10 seconds are added to your race time. Keep racing.",
+      "points": 2
+    },
+    {
+      "code": "T30",
+      "name": "30-second time penalty",
+      "action": "time",
+      "action_seconds": 30,
+      "explanation": "30 seconds are added to your race time. Keep racing.",
+      "points": 3
+    },
+    {
+      "code": "DT",
+      "name": "Drive-through",
+      "action": "drive_through",
+      "explanation": "Drive through the pit lane at the pit speed limit without stopping.",
+      "points": 2
+    },
+    {
+      "code": "SG10",
+      "name": "10-second stop and go",
+      "action": "stop_and_go",
+      "action_seconds": 10,
+      "explanation": "Stop in your pit box for 10 seconds, then rejoin.",
+      "points": 3
+    },
+    {
+      "code": "EOL",
+      "name": "End of line",
+      "action": "eol",
+      "explanation": "Drop to the end of the line behind the pace car.",
+      "points": 1
+    },
+    {
+      "code": "DQ",
+      "name": "Disqualified",
+      "action": "dq",
+      "explanation": "You're disqualified from this session. The stewards review it after the race.",
+      "points": 6
+    },
+    {
+      "code": "RM",
+      "name": "Removed from the session",
+      "action": "remove",
+      "explanation": "Race control removed you from the session."
+    }
+  ]
+}
