@@ -4,9 +4,10 @@ What changed in each release of the PaceLaps agent, for the people who run it. T
 heading is `## <version> – <yyyy-mm-dd>`; `scripts/upload-downloads.ps1` publishes this file as
 `agent/changelog.json` for the website's download page, so keep the format.
 
-## Unreleased
+## 0.16.0 – 2026-12-09
 
 - Connects to Race Control servers whose web pages ask for a password (test servers).
+- The download is signed: you can check the zip with minisign and the public key on pacelaps.com/download.
 
 ## 0.15.0 – 2026-12-04
 
