@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "pit-window",
+  "name": "Pit window",
+  "description": "The pits open on lap 10 and close on lap 20, with a message two laps before they close.",
+  "version": 2,
+  "state": "published",
+  "lines": [
+    {
+      "id": "open",
+      "when": { "at": "lap", "lap": 10 },
+      "do": { "action": "command", "command": "pit_open" }
+    },
+    {
+      "id": "open-message",
+      "when": { "at": "lap", "lap": 10 },
+      "do": { "action": "message", "text": "PIT WINDOW OPEN", "type": "info", "affects": { "scope": "all" } }
+    },
+    {
+      "id": "closing-soon",
+      "when": { "at": "lap", "lap": 18 },
+      "do": { "action": "message", "text": "PIT WINDOW CLOSES IN 2 LAPS", "affects": { "scope": "all" } }
+    },
+    {
+      "id": "close",
+      "when": { "at": "lap", "lap": 20 },
+      "do": { "action": "command", "command": "pit_close" },
+      "ifBusy": "run"
+    },
+    {
+      "id": "five-to-go",
+      "when": { "at": "minutes_left", "minutes": 5 },
+      "do": { "action": "command", "command": "announce", "args": { "text": "Five minutes to go" } }
+    }
+  ]
+}

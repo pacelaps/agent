@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pacelaps.com/schemas/agent-server.schema.json",
   "title": "Server to agent: answers and pushes",
-  "description": "The server's answers to the Agent API calls (agent-messages.schema.json) and what it pushes on the agent's channel agent.{id}: commands (command.schema.json) and executor assignments. Roadmap step 3 (2026-10-26). Step 5 (2026-10-27): the league's macros policy, the local failsafe the agent should hold (fetched with GET local-failsafe), its rank in the stagger and the steward's release.",
+  "description": "The server's answers to the Agent API calls (agent-messages.schema.json) and what it pushes on the agent's channel agent.{id}: commands (command.schema.json) and executor assignments. Roadmap step 3 (2026-10-26). Step 5 (2026-10-27): the league's macros policy, the local failsafe the agent should hold (fetched with GET local-failsafe), its rank in the stagger and the steward's release. 2026-12-09: the realtime server's public key (GET realtime), so agents need no web page of the server.",
   "oneOf": [
     {
       "$ref": "#/$defs/sessionCheckResult"
@@ -24,6 +24,9 @@
     },
     {
       "$ref": "#/$defs/localFailsafeDocument"
+    },
+    {
+      "$ref": "#/$defs/realtimeConfig"
     }
   ],
   "$defs": {
@@ -357,6 +360,30 @@
         "document": {
           "$ref": "procedure.schema.json",
           "description": "The published version; only offline blocks (the server checked it when it was designated)."
+        }
+      }
+    },
+    "realtimeConfig": {
+      "type": "object",
+      "description": "Answer to GET realtime: the public key of the realtime server (Reverb) on the server's own host, the same key the web pages carry. Agents before 0.16 read it from the start page.",
+      "required": [
+        "v",
+        "kind",
+        "key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "$ref": "common.schema.json#/$defs/version"
+        },
+        "kind": {
+          "const": "realtime_config"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+$",
+          "minLength": 1,
+          "maxLength": 64
         }
       }
     }

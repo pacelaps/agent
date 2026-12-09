@@ -86,7 +86,7 @@
         "sessionNum": { "type": ["integer", "null"], "minimum": 0, "description": "iRacing session number inside the weekend, when known." },
         "sessionTimeSec": { "type": ["number", "null"], "minimum": 0 },
         "lap": { "type": ["integer", "null"], "minimum": 0 },
-        "actorType": { "enum": ["steward", "procedure", "system", "agent", "driver"], "description": "driver (spec-feedback 50 and 56): a driver's screen, actorId car:<number> in the league (a report, a protest, confirming the account)." },
+        "actorType": { "enum": ["steward", "procedure", "script", "system", "agent", "driver"], "description": "driver (spec-feedback 50 and 56): a driver's screen, actorId car:<number> in the league (a report, a protest, confirming the account). script (spec-feedback 67): a race script, actorId its id in the league." },
         "actorId": { "type": "string", "description": "With actorType steward the pseudonymous steward id (stw_...); otherwise an agent id, a procedure id or system." },
         "action": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" },
         "parameters": { "type": "object" },

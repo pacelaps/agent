@@ -179,6 +179,7 @@ public sealed class MessageContractTests
     [InlineData("hello_result.step5.json", typeof(ServerViewMessage), "agent-server.schema.json")]
     [InlineData("heartbeat_result.release-local-failsafe.json", typeof(ServerViewMessage), "agent-server.schema.json")]
     [InlineData("local_failsafe.json", typeof(LocalFailsafeDocumentMessage), "agent-server.schema.json")]
+    [InlineData("realtime_config.json", typeof(RealtimeConfigMessage), "agent-server.schema.json")]
     [InlineData("heartbeat.local-failsafe-running.json", typeof(HeartbeatMessage), "agent-messages.schema.json")]
     [InlineData("self_test_result.json", typeof(SelfTestResultMessage), "agent-messages.schema.json")]
     [InlineData("self_test_result.failed.json", typeof(SelfTestResultMessage), "agent-messages.schema.json")]

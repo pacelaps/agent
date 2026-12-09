@@ -81,6 +81,14 @@ public sealed record LocalFailsafeDocumentMessage
     public required JsonElement Document { get; init; }
 }
 
+/// <summary>Server to agent: GET realtime, the realtime server's public key (realtimeConfig).</summary>
+public sealed record RealtimeConfigMessage
+{
+    public int V { get; init; } = ContractJson.Version;
+    public string Kind { get; init; } = "realtime_config";
+    public required string Key { get; init; }
+}
+
 /// <summary>Server to agent: the agent may drop its buffered events up to this sequence number.</summary>
 public sealed record EventsAckMessage
 {

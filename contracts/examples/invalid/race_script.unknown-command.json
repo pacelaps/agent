@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "unknown-command",
+  "name": "A command scripts may not send",
+  "version": 1,
+  "state": "draft",
+  "lines": [
+    { "id": "dq", "when": { "at": "lap", "lap": 3 }, "do": { "action": "command", "command": "dq", "args": { "car": "7" } } }
+  ]
+}
