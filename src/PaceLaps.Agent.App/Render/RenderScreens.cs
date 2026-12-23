@@ -170,7 +170,7 @@ public static class RenderScreens
         return
         [
             new("local_3", "pace_laps_add", "!pacelaps +1", CommandOutcome.Sent, "via typed", now.AddSeconds(-20), TimeSpan.FromMilliseconds(163), true),
-            new("local_2", "yellow", "!yellow Full course yellow, race control lost connection", CommandOutcome.Verified, "via typed; caution flag", now.AddSeconds(-94), TimeSpan.FromMilliseconds(170), true),
+            new("local_2", "yellow", "!yellow Caution, single file. Race control offline.", CommandOutcome.Verified, "via typed; caution flag", now.AddSeconds(-94), TimeSpan.FromMilliseconds(170), true),
             new("local_1", "restart", "!restart single", CommandOutcome.Sent, "via typed", now.AddSeconds(-95), TimeSpan.FromMilliseconds(159), true),
             .. Commands().Skip(1),
         ];

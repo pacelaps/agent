@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "competition-caution",
   "name": "Competition caution at half distance",
-  "description": "A full course yellow with the league's own caution procedure when the leader starts lap 13 of 25.",
+  "description": "Caution on lap 13 of 25.",
   "version": 1,
   "state": "published",
   "lines": [

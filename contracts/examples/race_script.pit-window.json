@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "pit-window",
   "name": "Pit window",
-  "description": "The pits open on lap 10 and close on lap 20, with a message two laps before they close.",
+  "description": "Pits open laps 10–20.",
   "version": 2,
   "state": "published",
   "lines": [

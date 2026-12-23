@@ -6,14 +6,14 @@
       "code": "WARN",
       "name": "Warning",
       "action": null,
-      "explanation": "An official warning from race control. No penalty this time, but it's on record."
+      "explanation": "Official warning. It's on record."
     },
     {
       "code": "T5",
       "name": "5-second time penalty",
       "action": "time",
       "action_seconds": 5,
-      "explanation": "5 seconds are added to your race time. Keep racing.",
+      "explanation": "+5 s to your race time. Keep racing.",
       "points": 1
     },
     {
@@ -21,7 +21,7 @@
       "name": "10-second time penalty",
       "action": "time",
       "action_seconds": 10,
-      "explanation": "10 seconds are added to your race time. Keep racing.",
+      "explanation": "+10 s to your race time. Keep racing.",
       "points": 2
     },
     {
@@ -29,7 +29,7 @@
       "name": "30-second time penalty",
       "action": "time",
       "action_seconds": 30,
-      "explanation": "30 seconds are added to your race time. Keep racing.",
+      "explanation": "+30 s to your race time. Keep racing.",
       "points": 3
     },
     {
@@ -44,7 +44,7 @@
       "name": "10-second stop and go",
       "action": "stop_and_go",
       "action_seconds": 10,
-      "explanation": "Stop in your pit box for 10 seconds, then rejoin.",
+      "explanation": "Stop 10 seconds in your pit box.",
       "points": 3
     },
     {
@@ -58,7 +58,7 @@
       "code": "DQ",
       "name": "Disqualified",
       "action": "dq",
-      "explanation": "You're disqualified from this session. The stewards review it after the race.",
+      "explanation": "Disqualified. Reviewed after the race.",
       "points": 6
     },
     {

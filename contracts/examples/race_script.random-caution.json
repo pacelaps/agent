@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "random-caution",
   "name": "Random caution in the middle third",
-  "description": "A full course yellow with a 50 % chance somewhere between minutes 20 and 40, or a plain yellow on laps 8 to 15 with a chance of 1 in 4.",
+  "description": "Random cautions: 50 % in minutes 20–40, 25 % on laps 8–15.",
   "version": 1,
   "state": "draft",
   "lines": [

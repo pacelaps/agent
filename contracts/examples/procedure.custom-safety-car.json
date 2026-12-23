@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "custom-safety-car",
   "name": "Custom safety car",
-  "description": "Four phases: Code 60, safety car deployed, sorting, go green. iRacing stays at green and no iRacing commands are sent, so pits stay open.",
+  "description": "Code 60, safety car, sorting, green. No iRacing commands.",
   "version": 1,
   "state": "published",
   "phases": [

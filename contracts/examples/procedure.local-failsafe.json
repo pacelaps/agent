@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "local-failsafe-default",
-  "name": "Local failsafe (default template)",
-  "description": "Runs on the agent when it has lost the server for the delay its operator set; the agent starts the first phase itself. Offline blocks only. After the caution it keeps the caution going: at one lap to green it adds a pace lap with !pacelaps +1 while the caution flag is out.",
+  "name": "Local failsafe",
+  "description": "Runs on the agent when the server is lost. Holds a caution.",
   "version": 1,
   "state": "published",
   "phases": [
@@ -20,7 +20,7 @@
           "params": {
             "command": "yellow",
             "args": {
-              "message": "Full course yellow, single file behind pace car, race control lost connection"
+              "message": "Caution, single file. Race control offline."
             }
           }
         },
