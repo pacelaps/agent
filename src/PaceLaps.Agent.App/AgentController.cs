@@ -152,7 +152,7 @@ public sealed class AgentController : IDisposable
         catch (Exception e)
         {
             _logger.LogError(e, "Activate failed");
-            _toasts.Show("Couldn't activate", "Something went wrong. Open the app and the log folder for details.", ToastTone.Trouble);
+            _toasts.Show("Couldn't activate", "Details in the log folder.", ToastTone.Trouble);
         }
 
         Refresh();
@@ -164,7 +164,7 @@ public sealed class AgentController : IDisposable
     {
         _shell.Screen = Screen.Status;
         Refresh();
-        _toasts.Show("Paired", "Next: join your session in iRacing as an admin, then Activate.", ToastTone.Good);
+        _toasts.Show("Paired", "Join your session as admin, then Activate.", ToastTone.Good);
     }
 
     /// <summary>
@@ -180,8 +180,8 @@ public sealed class AgentController : IDisposable
         }
 
         var simElevated = ProcessElevation.DescribeProcessOfWindow(sim.Value);
-        return simElevated == "no" || new QuestionWindow("iRacing runs as administrator and this program doesn't.",
-            "Windows would drop the agent's keystrokes. Start both the same way. Run the self-test anyway?", "Run it anyway", "Cancel").ShowDialog() == true;
+        return simElevated == "no" || new QuestionWindow("iRacing runs as administrator, the agent doesn't.",
+            "Typing won't work. Start both the same way. Run the self-test anyway?", "Run it anyway", "Cancel").ShowDialog() == true;
     }
 
     private void Refresh()
@@ -202,7 +202,7 @@ public sealed class AgentController : IDisposable
         _tray.ToolTipText = view.Tooltip;
         _shell.Update(status);
         _ = _updates.CheckIfDueAsync();
-        _menu.Show(view, _shell.Status.View!, TrayPresenter.UpdateMenuText(_updates.Offer)?.TrimEnd('.'));
+        _menu.Show(view, _shell.Status.View!, TrayPresenter.UpdateMenuText(_updates.Offer));
         foreach (var notice in TrayPresenter.Notices(_last, status))
         {
             _toasts.Show(notice.Title, notice.Text, notice.Warning ? ToastTone.Trouble : ToastTone.Good);
@@ -232,7 +232,7 @@ public sealed class AgentController : IDisposable
             return;
         }
 
-        if (_runtime.State != AgentState.Sleeping && new QuestionWindow("The agent is connected to Race Control.", "Exit puts it to sleep first.", "Sleep and exit", "Cancel")
+        if (_runtime.State != AgentState.Sleeping && new QuestionWindow("The agent is connected to Race Control.", null, "Sleep and exit", "Cancel")
                 .ShowDialog() != true)
         {
             return;

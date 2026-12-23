@@ -51,7 +51,7 @@ public sealed class PairingFlowTests : IDisposable
 
         var outcome = await Flow(Approving()).PairAsync(" https://race.example ", c => shown = c, _ct);
 
-        Assert.Equal(new PairingOutcome(true, "Paired as agt_7f3k9q2m4x8w with https://race.example/."), outcome);
+        Assert.Equal(new PairingOutcome(true, "Paired as agt_7f3k9q2m4x8w."), outcome);
         Assert.Equal("KXQ7-M3RT", shown!.UserCode);
         Assert.Equal(("agt_7f3k9q2m4x8w", new Uri("https://race.example/")), (_credentials.Load()!.AgentId, _credentials.Load()!.Server));
         Assert.Equal((new Uri("https://race.example/"), 7), (_config.Load().Server, _config.Load().League));
@@ -84,7 +84,7 @@ public sealed class PairingFlowTests : IDisposable
 
         var outcome = await flow.PairAsync("https://elsewhere.example", _ => { }, _ct);
 
-        Assert.Equal(new PairingOutcome(true, "Paired as agt_7f3k9q2m4x8w with https://racecontrol.example/."), outcome);
+        Assert.Equal(new PairingOutcome(true, "Paired as agt_7f3k9q2m4x8w."), outcome);
         Assert.Equal(fixedServer, _credentials.Load()!.Server);
         Assert.Equal("https://racecontrol.example/", flow.SuggestedServer());
         Assert.Null(ReleaseBuild.Server(typeof(PairingFlowTests).Assembly));

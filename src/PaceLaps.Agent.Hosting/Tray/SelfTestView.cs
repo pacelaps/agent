@@ -35,16 +35,16 @@ public sealed record SelfTestView(string Eyebrow, string Sentence, bool Running,
         var at = s.LastSelfTestAt is { } time ? time.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture) : null;
         var (eyebrow, sentence) = s switch
         {
-            _ when running => ($"Step {Math.Min(current, StepCount)} of {StepCount}", "Answer its questions. iRacing comes to the front for a moment."),
-            { LastSelfTest: { Passed: true } } => (at is null ? "Passed" : $"Passed at {at}", "Everything the agent needs works."),
+            _ when running => ($"Step {Math.Min(current, StepCount)} of {StepCount}", "Answer its questions."),
+            { LastSelfTest: { Passed: true } } => (at is null ? "Passed" : $"Passed at {at}", "All good."),
             { LastSelfTest: { } report } => (at is null ? "Failed" : $"Failed at {at}",
-                report.Steps.FirstOrDefault(x => !x.Passed) is { } failed ? $"{OperatorWords.Step(failed)}. Fix it, then run the self-test again." : "Run the self-test again."),
-            _ => ("Not run yet", "It checks iRacing, your session, Race Control, the cars and typing into the chat. Join your session in iRacing as an admin first."),
+                report.Steps.FirstOrDefault(x => !x.Passed) is { } failed ? $"{OperatorWords.Step(failed)}. Fix it and retry." : "Run the self-test again."),
+            _ => ("Not run yet", "Join your session as admin first."),
         };
         var canRun = s is { State: AgentState.Sleeping, Busy: false, Paired: true };
         if (!running && !canRun && s.State is AgentState.Ready or AgentState.Active)
         {
-            sentence += " To run it again, put the agent to sleep and activate it.";
+            sentence += " To rerun: Sleep, then Activate.";
         }
 
         return new SelfTestView(eyebrow, sentence, running, canRun, steps)
@@ -68,7 +68,7 @@ public sealed record SelfTestView(string Eyebrow, string Sentence, bool Running,
     private static string Doing(int number) => number switch
     {
         1 => "Looking for iRacing",
-        2 => "Checking the session with Race Control",
+        2 => "Checking the session",
         3 => "Measuring the connection",
         4 => "Reading the cars",
         5 => "Typing !help into the chat",

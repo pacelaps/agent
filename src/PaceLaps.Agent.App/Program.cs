@@ -84,7 +84,7 @@ public static class Program
         catch (Exception e)
         {
             logger.LogCritical(e, "The app failed");
-            System.Windows.MessageBox.Show($"The agent stopped after an error.\n\nThe log folder has the details: {AgentLogging.LogDirectory}",
+            System.Windows.MessageBox.Show($"The agent stopped after an error.\n\nLogs: {AgentLogging.LogDirectory}",
                 OperatorWords.ProductName, System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             return 1;
         }

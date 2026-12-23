@@ -52,7 +52,7 @@ public sealed record AgentConfig
 
         if (root.ValueKind != JsonValueKind.Object)
         {
-            return (new AgentConfig(), ["the file must hold one JSON object"]);
+            return (new AgentConfig(), ["not a JSON object"]);
         }
 
         var config = new AgentConfig();
@@ -130,7 +130,7 @@ public sealed record AgentConfig
 
         if (v.ValueKind != JsonValueKind.String || !Uri.TryCreate(v.GetString(), UriKind.Absolute, out var uri) || !AcceptableServer(uri))
         {
-            errors.Add("server must be an https:// address (http:// only for localhost)");
+            errors.Add("server must start with https://");
             return null;
         }
 
@@ -146,7 +146,7 @@ public sealed record AgentConfig
 
         if (v.ValueKind != JsonValueKind.Number || !v.TryGetInt32(out var n) || n < min || n > max)
         {
-            errors.Add($"{name} must be a whole number from {min} to {max}");
+            errors.Add($"{name}: whole number, {min} to {max}");
             return null;
         }
 
@@ -224,7 +224,7 @@ public sealed record MacroSettings
         var slots = new Dictionary<int, string>();
         if (v.ValueKind != JsonValueKind.Object)
         {
-            errors.Add("macros.slots must map slot numbers to chat texts, for example {\"14\": \"!pitclose\"}");
+            errors.Add("macros.slots: slot → chat text, e.g. {\"14\": \"!pitclose\"}");
             return slots;
         }
 
@@ -232,20 +232,20 @@ public sealed record MacroSettings
         {
             if (!int.TryParse(p.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var slot) || slot is < 1 or > 15)
             {
-                errors.Add($"macros.slots: '{p.Name}' is not a slot from 1 to 15");
+                errors.Add($"macros.slots: '{p.Name}' must be 1 to 15");
                 continue;
             }
 
             var text = p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString()!.Trim() : "";
             if (text.Length is 0 or > MaxTextLength)
             {
-                errors.Add($"macros.slots.{slot}: the chat text must be 1 to {MaxTextLength} characters");
+                errors.Add($"macros.slots.{slot}: 1 to {MaxTextLength} characters");
                 continue;
             }
 
             if (slots.Values.Any(t => t.TrimEnd('$') == text.TrimEnd('$')))
             {
-                errors.Add($"macros.slots.{slot}: the same text is in another slot");
+                errors.Add($"macros.slots.{slot}: duplicate text");
                 continue;
             }
 

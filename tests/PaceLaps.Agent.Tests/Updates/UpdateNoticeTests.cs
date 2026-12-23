@@ -209,7 +209,7 @@ public sealed class UpdateNoticeTests
         var sleeping = new AgentStatus { State = AgentState.Sleeping, AgentId = "agt_01" };
 
         Assert.Null(TrayPresenter.UpdateMenuText(null));
-        Assert.Equal("Update available: 0.13.0...", TrayPresenter.UpdateMenuText(offer));
+        Assert.Equal("Update 0.13.0 available", TrayPresenter.UpdateMenuText(offer));
         Assert.Equal("Update available", TrayPresenter.UpdateNotice(offer, null, sleeping)?.Title);
         Assert.Null(TrayPresenter.UpdateNotice(offer, "0.13.0", sleeping));
         Assert.Null(TrayPresenter.UpdateNotice(offer, null, sleeping with { State = AgentState.Active }));

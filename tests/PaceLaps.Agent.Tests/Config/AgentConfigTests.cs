@@ -58,13 +58,13 @@ public sealed class AgentConfigTests
 
         Assert.Equal(
         [
-            "server must be an https:// address (http:// only for localhost)",
-            "league must be a whole number from 1 to 2147483647",
+            "server must start with https://",
+            "league: whole number, 1 to 2147483647",
             "macros.enabled must be true or false",
-            "macros.slots: '16' is not a slot from 1 to 15",
-            "macros.slots.3: the chat text must be 1 to 250 characters",
-            "macros.slots.5: the same text is in another slot",
-            "localFailsafe.delaySeconds must be a whole number from 10 to 300",
+            "macros.slots: '16' must be 1 to 15",
+            "macros.slots.3: 1 to 250 characters",
+            "macros.slots.5: duplicate text",
+            "localFailsafe.delaySeconds: whole number, 10 to 300",
             "unknown setting 'localFailsafe.when'",
             "unknown setting 'colour'",
         ], errors);

@@ -175,7 +175,7 @@ public sealed class AgentRuntimeTests : IDisposable
         Assert.Null(await runtime.ActivateAsync(_ct));
 
         Assert.Equal(AgentState.Sleeping, runtime.State);
-        Assert.Equal("Cannot reach https://race.example/: No such host is known.", runtime.Problem);
+        Assert.Equal("Can't reach https://race.example/: No such host is known.", runtime.Problem);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public sealed class AgentRuntimeTests : IDisposable
         _config.Save(new AgentConfig { Server = Server });
 
         Assert.Null(await _runtime.ActivateAsync(_ct));
-        Assert.Equal("Paired with https://other.example/, not https://race.example/. Pair again.", _runtime.Problem);
+        Assert.Equal("Paired with https://other.example/. Pair again.", _runtime.Problem);
 
         File.WriteAllText(_config.Path, """{"league": "x"}""");
         Assert.Null(await _runtime.ActivateAsync(_ct));

@@ -11,7 +11,7 @@ public static class ServerAddress
         if (!Uri.TryCreate(text.TrimEnd('/') + "/", UriKind.Absolute, out var parsed)
             || (parsed.Scheme != Uri.UriSchemeHttps && !(parsed.Scheme == Uri.UriSchemeHttp && parsed.IsLoopback)))
         {
-            error = $"The server must be https:// (http only for localhost), not '{text}'.";
+            error = $"Must start with https://, not '{text}'.";
             return false;
         }
 

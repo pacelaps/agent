@@ -110,7 +110,7 @@ public sealed partial class PairingPageModel : ObservableObject
     {
         Busy = true;
         Failed = false;
-        Message = "Asking Race Control for a code...";
+        Message = "Getting a code…";
         _waiting = new CancellationTokenSource();
         var ui = Application.Current.Dispatcher;
         var outcome = await _flow.PairAsync(ServerText, code => ui.BeginInvoke(() => Show(code)), _waiting.Token);
@@ -143,7 +143,7 @@ public sealed partial class PairingPageModel : ObservableObject
         if (_userCode.Length > 0)
         {
             Clipboard.SetText(_userCode);
-            Message = "Code copied.";
+            Message = "Copied.";
         }
     }
 

@@ -19,7 +19,7 @@ public static class OperatorWords
         AgentState.SelfTest => "Self-test running",
         AgentState.Ready => "Ready",
         AgentState.Active => "In a session",
-        _ => "Sleeping",
+        _ => "Asleep",
     };
 
     /// <summary>What this agent does in its session.</summary>

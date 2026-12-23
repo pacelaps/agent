@@ -40,7 +40,7 @@
                 <Button Style="{StaticResource WinButton}" Click="OnMinimize" AutomationProperties.Name="Minimize" ToolTip="Minimize">
                     <Path Data="M1,6 H11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="12" Height="12" />
                 </Button>
-                <Button Style="{StaticResource WinButton}" Click="OnClose" AutomationProperties.Name="Close to the tray" ToolTip="Close to the tray (the agent keeps running)">
+                <Button Style="{StaticResource WinButton}" Click="OnClose" AutomationProperties.Name="Close to the tray" ToolTip="Close (keeps running)">
                     <Path Data="M1.5,1.5 L10.5,10.5 M10.5,1.5 L1.5,10.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="12" Height="12" />
                 </Button>
             </StackPanel>

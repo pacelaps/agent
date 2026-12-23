@@ -176,11 +176,15 @@ public sealed class ToastWindow : Window
             Text = title, FontSize = 14, FontWeight = FontWeights.ExtraBold, Foreground = Brush("Fg"), Margin = new Thickness(0, 4, 0, 0),
             FontFamily = (FontFamily)Application.Current.Resources["Body"], TextWrapping = TextWrapping.Wrap,
         });
-        words.Children.Add(new TextBlock
+        if (text.Length > 0)
         {
-            Text = text, FontSize = 13, Foreground = Brush("FgMuted"), Margin = new Thickness(0, 4, 0, 0), LineHeight = 19,
-            FontFamily = (FontFamily)Application.Current.Resources["Body"], TextWrapping = TextWrapping.Wrap,
-        });
+            words.Children.Add(new TextBlock
+            {
+                Text = text, FontSize = 13, Foreground = Brush("FgMuted"), Margin = new Thickness(0, 4, 0, 0), LineHeight = 19,
+                FontFamily = (FontFamily)Application.Current.Resources["Body"], TextWrapping = TextWrapping.Wrap,
+            });
+        }
+
         var body = new DockPanel { Margin = new Thickness(16, 14, 16, 14) };
         DockPanel.SetDock(mark, Dock.Left);
         body.Children.Add(mark);

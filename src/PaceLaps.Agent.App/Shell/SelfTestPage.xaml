@@ -31,7 +31,7 @@
                 Visibility="{Binding Asking, Converter={StaticResource Shown}}">
             <StackPanel>
                 <TextBlock FontSize="18" FontWeight="ExtraBold" TextWrapping="Wrap" Text="{Binding Asking}" />
-                <TextBlock Style="{StaticResource BodyText}" FontSize="13" Margin="0,6,0,0" Text="Answer it in the window in front of iRacing." />
+                <TextBlock Style="{StaticResource BodyText}" FontSize="13" Margin="0,6,0,0" Text="Answer in the window over iRacing." />
             </StackPanel>
         </Border>
 

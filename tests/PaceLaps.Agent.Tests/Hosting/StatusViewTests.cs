@@ -23,14 +23,15 @@ public sealed class StatusViewTests
     public void Each_state_says_what_is_going_on_and_offers_the_next_step()
     {
         Assert.Equal(("Not paired yet", StatusAction.Pair), Head(Sleeping() with { AgentId = null }));
-        Assert.Equal(("Sleeping", StatusAction.Activate), Head(Sleeping()));
+        Assert.Equal(("Asleep", StatusAction.Activate), Head(Sleeping()));
         Assert.Equal(("Not activated", StatusAction.Activate), Head(Sleeping() with { Problem = "iRacing isn't in a session." }));
         Assert.Equal("iRacing isn't in a session.", StatusView.From(Sleeping() with { Problem = "iRacing isn't in a session." }).Sentence);
         Assert.Equal(("Self-test running", StatusAction.None), Head(Sleeping() with { State = AgentState.SelfTest }));
         Assert.Equal(("Ready", StatusAction.Sleep), Head(Active() with { State = AgentState.Ready, SessionName = null }));
         Assert.Equal(("In a session", StatusAction.Sleep), Head(Active()));
-        Assert.Contains("types race control's commands into iRacing for Round 4", StatusView.From(Active()).Sentence, StringComparison.Ordinal);
-        Assert.StartsWith("Standby for Round 4", StatusView.From(Active(executor: false)).Sentence, StringComparison.Ordinal);
+        Assert.StartsWith("This agent sends the commands.", StatusView.From(Active()).Sentence, StringComparison.Ordinal);
+        Assert.StartsWith("Standby.", StatusView.From(Active(executor: false)).Sentence, StringComparison.Ordinal);
+        Assert.Equal("Fix them in Settings before you activate.", StatusView.From(Sleeping() with { SettingsErrors = ["unknown setting 'x'"] }).Sentence);
         Assert.StartsWith("View only", StatusView.From(Active(executor: false) with { Channels = Ready with { Typed = ChannelReadiness.Disabled } }).Sentence, StringComparison.Ordinal);
     }
 
@@ -56,7 +57,7 @@ public sealed class StatusViewTests
              ("Pairing", StatusCheck.Ok, "Paired with app.pacelaps.com")],
             StatusView.From(Active()).Rows.Select(r => (r.Label, r.Check, r.Text)));
         Assert.Equal(
-            [("iRacing", StatusCheck.Off, "Running, not in a session"), ("Race Control", StatusCheck.Off, "Not connected while sleeping"), ("Session", StatusCheck.Off, "None"),
+            [("iRacing", StatusCheck.Off, "Running, not in a session"), ("Race Control", StatusCheck.Off, "Asleep"), ("Session", StatusCheck.Off, "None"),
              ("Pairing", StatusCheck.Ok, "Paired with app.pacelaps.com")],
             StatusView.From(Sleeping()).Rows.Select(r => (r.Label, r.Check, r.Text)));
         Assert.Equal(StatusCheck.Problem, StatusView.From(Active() with { SimRunning = false, SimInSession = false }).Rows[0].Check);
@@ -73,7 +74,7 @@ public sealed class StatusViewTests
         Assert.StartsWith("Failed at ", view.SelfTestSummary, StringComparison.Ordinal);
         Assert.Equal([("iRacing", StatusCheck.Ok), ("Typing into iRacing", StatusCheck.Problem), ("Chat macros", StatusCheck.Off)],
             view.SelfTestSteps.Select(r => (r.Label, r.Check)));
-        Assert.Equal("Not run yet. Activate runs it.", StatusView.From(Sleeping()).SelfTestSummary);
+        Assert.Equal("Not run yet.", StatusView.From(Sleeping()).SelfTestSummary);
     }
 
     [Fact]
@@ -111,11 +112,11 @@ public sealed class StatusViewTests
         Assert.Equal(("Session", "Round 4", "Sends the commands"), (view.SideLabel, view.SideName, view.Role));
         Assert.Equal(
             [("iRacing", StatusCheck.Ok, "In the session", "Admin rights · 22 cars"), ("Race Control", StatusCheck.Ok, "Connected", "Live updates"),
-             ("Typing", StatusCheck.Ok, "Ready", "Without taking focus"), ("Local failsafe", StatusCheck.Off, "Off", "Turn it on in the settings")],
+             ("Typing", StatusCheck.Ok, "Ready", "Without taking focus"), ("Local failsafe", StatusCheck.Off, "Off", "")],
             view.Tiles.Select(t => (t.Label, t.Check, t.Value, t.Detail)));
 
         var asleep = StatusView.From(Sleeping());
-        Assert.Equal(("Asleep · not connected to Race Control", (string?)null), (asleep.Eyebrow, asleep.SideName));
+        Assert.Equal(("Not connected to Race Control", (string?)null), (asleep.Eyebrow, asleep.SideName));
         Assert.Equal(StatusCheck.Problem, StatusView.From(Active() with { ServerOnline = false, EventsBuffered = 7 }).Tiles[1].Check);
         Assert.Equal("Retrying · 7 events waiting", StatusView.From(Active() with { ServerOnline = false, EventsBuffered = 7 }).Tiles[1].Detail);
         Assert.Equal(("Running", "Local failsafe v2"), (StatusView.From(Active() with { LocalFailsafeSince = DateTimeOffset.UnixEpoch, LocalFailsafeHeld = "Local failsafe v2" }).SideLabel,

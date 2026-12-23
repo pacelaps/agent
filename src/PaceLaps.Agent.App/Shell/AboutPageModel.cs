@@ -15,7 +15,7 @@ public sealed partial class AboutPageModel(string version, Uri? server)
 
     public string Version { get; } = $"Version {version}";
 
-    public string Server { get; } = server is null ? "Development build: pairs with any Race Control" : $"For {server.Host}";
+    public string Server { get; } = server is null ? "Development build" : $"For {server.Host}";
 
     [RelayCommand]
     private static void Open(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();

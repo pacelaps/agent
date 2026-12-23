@@ -104,33 +104,30 @@ public sealed record StatusView(
         return s switch
         {
             { LocalFailsafeSince: not null } => ("Local failsafe running",
-                "Race Control can't be reached, so the agent keeps the caution going by itself. A steward ends it in race control.", StatusAction.None),
+                "Holding a caution until a steward ends it.", StatusAction.None),
             _ when connected && s.ServerOnline == false => ("Can't reach Race Control",
-                "The agent keeps trying. What happens in the race is sent once Race Control is back.", StatusAction.None),
+                "Retrying. Race events are sent once it's back.", StatusAction.None),
             _ when connected && s.Channels?.Typed == ChannelReadiness.Failed => ("Typing into iRacing failed",
-                "Another agent sends the commands now. Sleep, then Activate to run the self-test again.", StatusAction.Sleep),
+                "Commands go to a standby agent, if any. Sleep, then Activate to retest.", StatusAction.Sleep),
             { Busy: true } or { State: AgentState.SelfTest } => ("Self-test running",
-                "Answer its questions. iRacing comes to the front for a moment.", StatusAction.None),
+                "Answer its questions. iRacing comes to the front.", StatusAction.None),
             { State: AgentState.Sleeping, Paired: false } => ("Not paired yet",
-                "Pair this PC with Race Control once. You need a steward account in your league.", StatusAction.Pair),
+                "Pair once with a steward account.", StatusAction.Pair),
             { State: AgentState.Sleeping, Problem: { } problem } => ("Not activated", problem, StatusAction.Activate),
             { State: AgentState.Sleeping, SettingsErrors.Count: > 0 } => ("The settings file has errors",
-                "The agent uses the defaults for those settings. Open Settings to fix them.", StatusAction.None),
-            { State: AgentState.Sleeping } => ("Sleeping",
-                "Join your session in iRacing as an admin, then Activate. While it sleeps, the agent doesn't talk to Race Control.", StatusAction.Activate),
+                "Fix them in Settings before you activate.", StatusAction.None),
+            { State: AgentState.Sleeping } => ("Asleep",
+                "Join your session as admin, then Activate.", StatusAction.Activate),
             { State: AgentState.Ready } => ("Ready",
-                s.NotActiveReason ?? "Waiting for a session. The agent joins by itself once Race Control has one for your iRacing session.", StatusAction.Sleep),
+                s.NotActiveReason ?? "Waiting for a session.", StatusAction.Sleep),
             _ => ("In a session", RoleSentence(s), StatusAction.Sleep),
         };
     }
 
-    private static string RoleSentence(AgentStatus s)
-    {
-        var session = s.SessionName is { } name ? $" for {name}" : "";
-        return s.IsExecutor ? $"This agent types race control's commands into iRacing{session}. You can drive; iRacing only comes to the front for the rare retry."
-            : s.Channels?.Typed == ChannelReadiness.Disabled ? $"View only{session}: stewards can play incident replays here. This agent never sends commands."
-            : $"Standby{session}: another agent sends the commands, and this one takes over if it drops out.";
-    }
+    private static string RoleSentence(AgentStatus s) =>
+        s.IsExecutor ? "This agent sends the commands. You can drive."
+            : s.Channels?.Typed == ChannelReadiness.Disabled ? "View only. Replays, no commands."
+            : "Standby. Takes over if needed.";
 
     private static StatusStrip StripOf(AgentStatus s, TrayIcon tone) => s switch
     {
@@ -152,7 +149,7 @@ public sealed record StatusView(
             { Busy: true } or { State: AgentState.SelfTest } => "Self-test",
             _ when connected => "Live" + (s.TrackName is { } track ? $" · {track}" : ""),
             { Paired: false } => "First start",
-            _ => "Asleep · not connected to Race Control",
+            _ => "Not connected to Race Control",
         };
     }
 
@@ -178,16 +175,16 @@ public sealed record StatusView(
         [
             s.SimInSession ? new StatusTile("iRacing", StatusCheck.Ok, "In the session", connected ? Join(viewOnly ? "View only" : "Admin rights", cars) : cars)
                 : s.SimRunning ? new StatusTile("iRacing", connected ? StatusCheck.Warning : StatusCheck.Off, "Running", "Not in a session")
-                : new StatusTile("iRacing", connected ? StatusCheck.Problem : StatusCheck.Off, "Not running", "Start iRacing and join your session"),
-            !connected || s.ServerOnline is null ? new StatusTile("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Asleep", "Not connected while sleeping")
+                : new StatusTile("iRacing", connected ? StatusCheck.Problem : StatusCheck.Off, "Not running", "Start iRacing"),
+            !connected || s.ServerOnline is null ? new StatusTile("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Asleep", "")
                 : s.ServerOnline == true ? new StatusTile("Race Control", StatusCheck.Ok, "Connected", s.Realtime == true ? "Live updates" : "Updates by polling")
                 : new StatusTile("Race Control", StatusCheck.Problem, "Can't reach it", s.EventsBuffered > 0 ? $"Retrying · {s.EventsBuffered} events waiting" : "Retrying"),
-            !connected ? new StatusTile("Typing", StatusCheck.Off, "Not tested", "The self-test checks it")
+            !connected ? new StatusTile("Typing", StatusCheck.Off, "Not tested", "")
                 : viewOnly ? new StatusTile("Typing", StatusCheck.Off, "Off", "No admin rights: replays only")
-                : s.Channels?.Typed == ChannelReadiness.Failed ? new StatusTile("Typing", StatusCheck.Problem, "Failed", "Sleep, then Activate to test again")
+                : s.Channels?.Typed == ChannelReadiness.Failed ? new StatusTile("Typing", StatusCheck.Problem, "Failed", "Sleep, then Activate")
                 : new StatusTile("Typing", StatusCheck.Ok, "Ready", s.TypedWithoutFocus ? "Without taking focus" : "Brings iRacing to the front"),
             s.LocalFailsafeSince is { } since ? new StatusTile("Local failsafe", StatusCheck.Problem, "Running", $"Since {since.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)}")
-                : !s.LocalFailsafe.Enabled ? new StatusTile("Local failsafe", StatusCheck.Off, "Off", "Turn it on in the settings")
+                : !s.LocalFailsafe.Enabled ? new StatusTile("Local failsafe", StatusCheck.Off, "Off", "")
                 : new StatusTile("Local failsafe", connected && s.LocalFailsafeHeld is null && s.State == AgentState.Active ? StatusCheck.Warning : StatusCheck.Ok,
                     connected ? "Armed" : "On", $"After {s.LocalFailsafe.DelaySeconds} s without Race Control"),
         ];
@@ -213,7 +210,7 @@ public sealed record StatusView(
             s.SimInSession ? new StatusRow("iRacing", StatusCheck.Ok, "In a session")
                 : s.SimRunning ? new StatusRow("iRacing", connected ? StatusCheck.Warning : StatusCheck.Off, "Running, not in a session")
                 : new StatusRow("iRacing", connected ? StatusCheck.Problem : StatusCheck.Off, "Not running"),
-            !connected || s.ServerOnline is null ? new StatusRow("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Not connected while sleeping")
+            !connected || s.ServerOnline is null ? new StatusRow("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Asleep")
                 : s.ServerOnline == true ? new StatusRow("Race Control", StatusCheck.Ok, "Connected")
                 : new StatusRow("Race Control", StatusCheck.Problem, "Can't reach it, retrying"),
             s.State == AgentState.Active
@@ -231,9 +228,9 @@ public sealed record StatusView(
         var at = s.LastSelfTestAt is { } time ? $" at {time.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture)}" : "";
         return s.LastSelfTest switch
         {
-            null => "Not run yet. Activate runs it.",
+            null => "Not run yet.",
             { Passed: true } => $"Passed{at}.",
-            _ => $"Failed{at}. The agent went back to sleep.",
+            _ => $"Failed{at}.",
         };
     }
 
@@ -252,7 +249,7 @@ public sealed record StatusView(
         const string label = "Local failsafe";
         if (s.LocalFailsafeSince is { } since)
         {
-            return new StatusRow(label, StatusCheck.Problem, $"Running since {since.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)}. A steward ends it in race control.");
+            return new StatusRow(label, StatusCheck.Problem, $"Running since {since.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)}.");
         }
 
         if (!s.LocalFailsafe.Enabled)
@@ -260,9 +257,9 @@ public sealed record StatusView(
             return new StatusRow(label, StatusCheck.Off, "Off");
         }
 
-        var after = $"starts after {s.LocalFailsafe.DelaySeconds} s without Race Control";
+        var after = $"after {s.LocalFailsafe.DelaySeconds} s offline";
         return s.LocalFailsafeHeld is { } held ? new StatusRow(label, StatusCheck.Ok, $"On: {after} ({held})")
-            : s.State == AgentState.Active ? new StatusRow(label, StatusCheck.Warning, $"On, but the league's procedure isn't copied yet: {after}")
+            : s.State == AgentState.Active ? new StatusRow(label, StatusCheck.Warning, "On, procedure not loaded yet")
             : new StatusRow(label, StatusCheck.Ok, $"On: {after}");
     }
 
@@ -284,14 +281,14 @@ public sealed record StatusView(
         };
         if (s.State is AgentState.Ready or AgentState.Active)
         {
-            lines.Add($"Typing into iRacing: {Channel(s.Channels?.Typed)}; chat macros: {Channel(s.Channels?.Macro)}; replays: {Channel(s.Channels?.Sdk)}");
-            lines.Add($"Commands arrive {(s.Realtime == true ? "live (websocket)" : "by long-poll")}; executor epoch {s.Epoch}");
-            lines.Add($"Clock offset to Race Control: {s.ClockOffset?.TotalMilliseconds.ToString("F0", CultureInfo.InvariantCulture) ?? "?"} ms; events waiting to be sent: {s.EventsBuffered}");
+            lines.Add($"Typing into iRacing: {Channel(s.Channels?.Typed)} · chat macros: {Channel(s.Channels?.Macro)} · replays: {Channel(s.Channels?.Sdk)}");
+            lines.Add($"Commands arrive {(s.Realtime == true ? "live (websocket)" : "by long-poll")} · executor epoch {s.Epoch}");
+            lines.Add($"Clock offset to Race Control: {s.ClockOffset?.TotalMilliseconds.ToString("F0", CultureInfo.InvariantCulture) ?? "?"} ms · events waiting to be sent: {s.EventsBuffered}");
         }
 
         if (s.SettingsErrors.Count > 0)
         {
-            lines.Add("Settings file: " + string.Join("; ", s.SettingsErrors));
+            lines.Add("Settings file: " + string.Join(" · ", s.SettingsErrors));
         }
 
         return lines;
