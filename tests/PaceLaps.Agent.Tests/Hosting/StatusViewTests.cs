@@ -57,7 +57,7 @@ public sealed class StatusViewTests
              ("Pairing", StatusCheck.Ok, "Paired with app.pacelaps.com")],
             StatusView.From(Active()).Rows.Select(r => (r.Label, r.Check, r.Text)));
         Assert.Equal(
-            [("iRacing", StatusCheck.Off, "Running, not in a session"), ("Race Control", StatusCheck.Off, "Asleep"), ("Session", StatusCheck.Off, "None"),
+            [("iRacing", StatusCheck.Off, "Running, not in a session"), ("Race Control", StatusCheck.Off, "Not connected"), ("Session", StatusCheck.Off, "None"),
              ("Pairing", StatusCheck.Ok, "Paired with app.pacelaps.com")],
             StatusView.From(Sleeping()).Rows.Select(r => (r.Label, r.Check, r.Text)));
         Assert.Equal(StatusCheck.Problem, StatusView.From(Active() with { SimRunning = false, SimInSession = false }).Rows[0].Check);

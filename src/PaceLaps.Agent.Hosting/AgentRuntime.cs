@@ -201,7 +201,7 @@ public sealed class AgentRuntime : IAsyncDisposable
         var (config, errors) = _config.TryLoad();
         if (errors.Count > 0)
         {
-            Refuse($"The settings file has errors: {string.Join("; ", errors)}");
+            Refuse($"The settings file has errors: {string.Join(" · ", errors)}");
             return null;
         }
 
@@ -215,7 +215,7 @@ public sealed class AgentRuntime : IAsyncDisposable
 
         if (!ServerAddress.Same(credentials.Server, server))
         {
-            Refuse($"Paired with {credentials.Server}. Pair again.");
+            Refuse($"Paired with another server: {credentials.Server}. Pair again.");
             return null;
         }
 

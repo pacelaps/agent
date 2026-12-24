@@ -176,7 +176,7 @@ public sealed record StatusView(
             s.SimInSession ? new StatusTile("iRacing", StatusCheck.Ok, "In the session", connected ? Join(viewOnly ? "View only" : "Admin rights", cars) : cars)
                 : s.SimRunning ? new StatusTile("iRacing", connected ? StatusCheck.Warning : StatusCheck.Off, "Running", "Not in a session")
                 : new StatusTile("iRacing", connected ? StatusCheck.Problem : StatusCheck.Off, "Not running", "Start iRacing"),
-            !connected || s.ServerOnline is null ? new StatusTile("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Asleep", "")
+            !connected || s.ServerOnline is null ? new StatusTile("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Not connected", "")
                 : s.ServerOnline == true ? new StatusTile("Race Control", StatusCheck.Ok, "Connected", s.Realtime == true ? "Live updates" : "Updates by polling")
                 : new StatusTile("Race Control", StatusCheck.Problem, "Can't reach it", s.EventsBuffered > 0 ? $"Retrying · {s.EventsBuffered} events waiting" : "Retrying"),
             !connected ? new StatusTile("Typing", StatusCheck.Off, "Not tested", "")
@@ -210,7 +210,7 @@ public sealed record StatusView(
             s.SimInSession ? new StatusRow("iRacing", StatusCheck.Ok, "In a session")
                 : s.SimRunning ? new StatusRow("iRacing", connected ? StatusCheck.Warning : StatusCheck.Off, "Running, not in a session")
                 : new StatusRow("iRacing", connected ? StatusCheck.Problem : StatusCheck.Off, "Not running"),
-            !connected || s.ServerOnline is null ? new StatusRow("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Asleep")
+            !connected || s.ServerOnline is null ? new StatusRow("Race Control", StatusCheck.Off, s.State == AgentState.SelfTest ? "Connecting" : "Not connected")
                 : s.ServerOnline == true ? new StatusRow("Race Control", StatusCheck.Ok, "Connected")
                 : new StatusRow("Race Control", StatusCheck.Problem, "Can't reach it, retrying"),
             s.State == AgentState.Active

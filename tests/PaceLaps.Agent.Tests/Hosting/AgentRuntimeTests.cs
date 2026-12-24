@@ -185,7 +185,7 @@ public sealed class AgentRuntimeTests : IDisposable
         _config.Save(new AgentConfig { Server = Server });
 
         Assert.Null(await _runtime.ActivateAsync(_ct));
-        Assert.Equal("Paired with https://other.example/. Pair again.", _runtime.Problem);
+        Assert.Equal("Paired with another server: https://other.example/. Pair again.", _runtime.Problem);
 
         File.WriteAllText(_config.Path, """{"league": "x"}""");
         Assert.Null(await _runtime.ActivateAsync(_ct));
