@@ -44,7 +44,7 @@
       "name": "10-second stop and go",
       "action": "stop_and_go",
       "action_seconds": 10,
-      "explanation": "Stop 10 seconds in your pit box.",
+      "explanation": "Stop 10 seconds in your pit box, then rejoin.",
       "points": 3
     },
     {
