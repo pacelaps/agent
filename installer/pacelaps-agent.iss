@@ -43,8 +43,8 @@ AppMutex=PaceLaps.Agent
 CloseApplications=yes
 
 [Tasks]
-Name: "desktopicon"; Description: "Put an icon on the desktop"; Flags: unchecked
-Name: "autostart"; Description: "Start with Windows (it starts asleep)"; Flags: unchecked
+Name: "desktopicon"; Description: "Desktop icon"; Flags: unchecked
+Name: "autostart"; Description: "Start with Windows (asleep)"; Flags: unchecked
 
 [Files]
 Source: "{#SourceDir}\pacelaps-agent.exe"; DestDir: "{app}"; Flags: ignoreversion

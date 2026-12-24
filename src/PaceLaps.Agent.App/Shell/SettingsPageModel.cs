@@ -77,7 +77,7 @@ public sealed partial class SettingsPageModel(ConfigStore config, IAutoStart aut
         AppIni = model.AppIni;
         MacroSlots = [.. model.MacroSlots.Select((text, i) => new MacroSlot(i + 1, text))];
         OnPropertyChanged(nameof(MacroSlots));
-        Errors = errors.Count > 0 ? "The settings file has errors; the screen shows the defaults for them:\n" + string.Join("\n", errors) : "";
+        Errors = errors.Count > 0 ? "Settings file errors (defaults shown):\n" + string.Join("\n", errors) : "";
         Message = "";
     }
 
@@ -124,7 +124,7 @@ public sealed partial class SettingsPageModel(ConfigStore config, IAutoStart aut
         }
 
         Errors = "";
-        Message = "Saved. It applies at the next Activate.";
+        Message = "Saved. Applies at next Activate.";
     }
 
     [RelayCommand]

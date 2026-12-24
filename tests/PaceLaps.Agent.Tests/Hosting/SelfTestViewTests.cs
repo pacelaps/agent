@@ -32,7 +32,7 @@ public sealed class SelfTestViewTests
         var view = SelfTestView.From(Sleeping() with { LastSelfTest = report, LastSelfTestAt = DateTimeOffset.UnixEpoch });
 
         Assert.StartsWith("Failed at ", view.Eyebrow, StringComparison.Ordinal);
-        Assert.Equal("Typing into iRacing: no reply to !help (admin rights?). Fix it, then run the self-test again.", view.Sentence);
+        Assert.Equal("Typing into iRacing: no reply to !help (admin rights?). Fix it and retry.", view.Sentence);
         Assert.True(view.CanRun);
         Assert.Equal((StepState.Done, StatusCheck.Problem), (view.Steps[4].State, view.Steps[4].Check));
         Assert.Equal((StepState.Pending, "Not run"), (view.Steps[5].State, view.Steps[5].Text));
@@ -51,7 +51,7 @@ public sealed class SelfTestViewTests
         var passed = new SelfTestReport(true, [Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), new SelfTestStep(6, "macro channel", true, "disabled", SelfTestStepResult.Skipped)], Channels, null);
         var active = SelfTestView.From(Sleeping() with { State = AgentState.Active, LastSelfTest = passed });
         Assert.False(active.CanRun);
-        Assert.EndsWith("put the agent to sleep and activate it.", active.Sentence, StringComparison.Ordinal);
+        Assert.EndsWith("To rerun: Sleep, then Activate.", active.Sentence, StringComparison.Ordinal);
         Assert.Equal(StatusCheck.Off, active.Steps[5].Check);
     }
 }

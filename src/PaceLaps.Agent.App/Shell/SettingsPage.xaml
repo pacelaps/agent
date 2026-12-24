@@ -64,7 +64,7 @@
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="Start with Windows" VerticalAlignment="Center" />
                                 <StackPanel Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource RowTitle}" Text="Start with Windows" />
-                                    <TextBlock Style="{StaticResource Hint}" Text="It starts asleep." />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Starts asleep." />
                                 </StackPanel>
                             </DockPanel>
                             <Border Height="1" Background="{StaticResource LineSubtle}" />
@@ -84,8 +84,8 @@
                             <DockPanel Style="{StaticResource Row}">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding LocalFailsafeEnabled}" AutomationProperties.Name="Run the local failsafe" VerticalAlignment="Center" />
                                 <StackPanel Margin="0,0,12,0">
-                                    <TextBlock Style="{StaticResource RowTitle}" Text="Run it when Race Control is gone" />
-                                    <TextBlock Style="{StaticResource Hint}" Text="Only if your league asks for it." />
+                                    <TextBlock Style="{StaticResource RowTitle}" Text="Run when Race Control is gone" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Only if your league asks." />
                                 </StackPanel>
                             </DockPanel>
                             <Border Height="1" Background="{StaticResource LineSubtle}" />
@@ -94,7 +94,7 @@
                                          AutomationProperties.Name="Start after, seconds" IsEnabled="{Binding LocalFailsafeEnabled}" />
                                 <StackPanel Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource RowTitle}" Text="Start after" />
-                                    <TextBlock Style="{StaticResource Hint}" Text="Seconds without Race Control, 10 to 300." />
+                                    <TextBlock Style="{StaticResource Hint}" Text="10 to 300 seconds." />
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
@@ -118,10 +118,10 @@
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardHead}" Text="{Binding Source='In the session', Converter={StaticResource Upper}, ConverterParameter=spaced}" />
                             <DockPanel Style="{StaticResource Row}">
-                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding TypedWithoutFocus}" AutomationProperties.Name="Type without bringing iRacing to the front" VerticalAlignment="Center" />
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding TypedWithoutFocus}" AutomationProperties.Name="Type in the background" VerticalAlignment="Center" />
                                 <StackPanel Margin="0,0,12,0">
-                                    <TextBlock Style="{StaticResource RowTitle}" Text="Type without bringing iRacing to the front" />
-                                    <TextBlock Style="{StaticResource Hint}" Text="Turn off only if commands stop arriving." />
+                                    <TextBlock Style="{StaticResource RowTitle}" Text="Type in the background" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Turn off if commands stop arriving." />
                                 </StackPanel>
                             </DockPanel>
                             <Border Height="1" Background="{StaticResource LineSubtle}" />
@@ -129,7 +129,7 @@
                                 <TextBox DockPanel.Dock="Right" Style="{StaticResource Field}" Width="96" Text="{Binding League, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="League id" />
                                 <StackPanel Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource RowTitle}" Text="League id" />
-                                    <TextBlock Style="{StaticResource Hint}" Text="Only for hosted sessions outside a league." />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Hosted sessions only." />
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
@@ -142,7 +142,7 @@
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding MacrosEnabled}" AutomationProperties.Name="Use chat macros" VerticalAlignment="Center" />
                                 <StackPanel Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource RowTitle}" Text="Use chat macros" />
-                                    <TextBlock Style="{StaticResource Hint}" Text="Optional. Enter the slots exactly as in iRacing." />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Enter the slots exactly as in iRacing." />
                                 </StackPanel>
                             </DockPanel>
                             <StackPanel Margin="18,0,18,14" Visibility="{Binding MacrosEnabled, Converter={StaticResource Shown}}">
@@ -164,10 +164,10 @@
                                 <DockPanel Margin="0,4,0,0">
                                     <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" MinHeight="36" Padding="14,0" Margin="8,0,0,0" Content="Browse" Command="{Binding BrowseAppIniCommand}" />
                                     <TextBox Style="{StaticResource Field}" FontSize="12" Text="{Binding AppIni, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="iRacing's app.ini"
-                                             ToolTip="iRacing's app.ini, to check the slots (Documents\iRacing\app.ini when empty)" />
+                                             ToolTip="iRacing's app.ini (default: Documents\iRacing)" />
                                 </DockPanel>
                             </StackPanel>
-                            <TextBlock Margin="18,0,18,14" Style="{StaticResource Hint}" Text="Off: commands are typed into the chat."
+                            <TextBlock Margin="18,0,18,14" Style="{StaticResource Hint}" Text="Off: commands are typed."
                                        Visibility="{Binding MacrosEnabled, Converter={StaticResource Shown}, ConverterParameter=invert}" />
                         </StackPanel>
                     </Border>

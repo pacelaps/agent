@@ -140,7 +140,7 @@ public sealed class SelfTestRunner
 
         if (leagueId <= 0)
         {
-            Add(steps, new SelfTestStep(2, "session identity", false, "not a league session: select the league in the agent",
+            Add(steps, new SelfTestStep(2, "session identity", false, "not a league session: set the league id in Settings",
                 Shared: "not a league session and no league selected"));
             return Done(false);
         }
@@ -164,7 +164,7 @@ public sealed class SelfTestRunner
 
         if (!check.Ok)
         {
-            var why = check.Reason ?? (!check.LeagueRegistered ? $"league {leagueId} is not registered" : "the operator is not a steward of the league");
+            var why = check.Reason ?? (!check.LeagueRegistered ? $"league {leagueId} is not registered" : "the operator isn't a steward of this league");
             Add(steps, new SelfTestStep(2, "session identity", false, why, Shared: why));
             return Done(false);
         }
@@ -197,7 +197,7 @@ public sealed class SelfTestRunner
 
         if (answered == 0)
         {
-            Add(steps, new SelfTestStep(3, "server and clock", false, "the server did not answer the clock pings", Shared: "the server did not answer the clock pings"));
+            Add(steps, new SelfTestStep(3, "server and clock", false, "no answer to the clock pings", Shared: "no answer to the clock pings"));
             return Done(false);
         }
 
@@ -223,7 +223,7 @@ public sealed class SelfTestRunner
             // a typed or macro channel the server never makes it the executor.
             typed = ChannelReadiness.Disabled;
             Add(steps, new SelfTestStep(5, "typed channel", true,
-                "view only: not an admin in this session (replays only)",
+                "view only: not session admin",
                 SelfTestStepResult.Skipped, "view only: not an admin in this session"));
             return Done(true);
         }
@@ -237,10 +237,10 @@ public sealed class SelfTestRunner
         }
 
         if (!await _operator.ConfirmAsync(
-                "No chat macro or sim control is on a plain key (letter, digit, # + ! space)?", ct).ConfigureAwait(false))
+                "No macro or control on a plain key (letter, digit, # + ! space)?", ct).ConfigureAwait(false))
         {
             typed = ChannelReadiness.Failed;
-            Add(steps, new SelfTestStep(5, "typed channel", false, "a macro or control may be on a plain key and would fire while typing",
+            Add(steps, new SelfTestStep(5, "typed channel", false, "a key binding would fire while typing",
                 Shared: "a key binding would fire while typing"));
             return Done(false);
         }
@@ -255,7 +255,7 @@ public sealed class SelfTestRunner
             return Done(false);
         }
 
-        if (!await _operator.ConfirmAsync($"Did iRacing show the reply to {_options.HarmlessCommand} in chat?", ct).ConfigureAwait(false))
+        if (!await _operator.ConfirmAsync($"Did {_options.HarmlessCommand} get a reply in the chat?", ct).ConfigureAwait(false))
         {
             typed = ChannelReadiness.Failed;
             Add(steps, new SelfTestStep(5, "typed channel", false, $"no reply to {_options.HarmlessCommand} (admin rights?)",
@@ -283,27 +283,27 @@ public sealed class SelfTestRunner
             else
             {
                 Add(steps, new SelfTestStep(6, "macro channel", true,
-                    $"not verified: {string.Join("; ", wrong)} (the sim saves macros when it closes); macros off",
-                    SelfTestStepResult.Unverified, $"{wrong.Count} slot(s) do not match the sim's saved macros"));
+                    $"not verified: {string.Join("; ", wrong)}; macros off (iRacing saves macros on exit)",
+                    SelfTestStepResult.Unverified, $"{wrong.Count} macro slot(s) don't match"));
             }
         }
         else if (macro == ChannelReadiness.Unverified)
         {
             var list = string.Join(", ", _macros.Assignments.OrderBy(a => a.Value).Select(a => $"slot {a.Value} = {a.Key}$"));
-            if (await _operator.ConfirmAsync($"Do these macro slots contain exactly this text? {list}", ct).ConfigureAwait(false))
+            if (await _operator.ConfirmAsync($"Do these macro slots match exactly? {list}", ct).ConfigureAwait(false))
             {
                 macro = ChannelReadiness.Ready;
                 Add(steps, new SelfTestStep(6, "macro channel", true, $"confirmed by the operator: {list}"));
             }
             else
             {
-                Add(steps, new SelfTestStep(6, "macro channel", true, "not confirmed: commands are typed",
-                    SelfTestStepResult.Unverified, "the operator did not confirm the macro slots"));
+                Add(steps, new SelfTestStep(6, "macro channel", true, "macros not confirmed",
+                    SelfTestStepResult.Unverified, "macros not confirmed"));
             }
         }
         else
         {
-            Add(steps, new SelfTestStep(6, "macro channel", true, "disabled", SelfTestStepResult.Skipped, "macro channel off"));
+            Add(steps, new SelfTestStep(6, "macro channel", true, "disabled", SelfTestStepResult.Skipped, "macros off"));
         }
 
         return Done(true);

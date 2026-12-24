@@ -7,8 +7,8 @@
   "document": {
     "schemaVersion": 1,
     "id": "local-failsafe-default",
-    "name": "Local failsafe (default template)",
-    "description": "Runs on the agent when the server connection has been lost for the agent's configured delay. Offline-capable blocks only. The delay is an agent setting, not a trigger: the agent starts the first phase. After the caution it keeps the caution alive: at one lap to green it adds a pace lap with !pacelaps +1 while the caution flag is active (spike 9: !pacelaps +n at one to go extends the caution). Whether repeated extensions of one caution are capped is checked in the sim (step 5).",
+    "name": "Local failsafe",
+    "description": "Runs on the agent when the server is lost. Holds a caution.",
     "version": 1,
     "state": "published",
     "phases": [
@@ -26,7 +26,7 @@
             "params": {
               "command": "yellow",
               "args": {
-                "message": "Full course yellow, single file behind pace car, race control lost connection"
+                "message": "Caution, single file. Race control offline."
               }
             }
           },

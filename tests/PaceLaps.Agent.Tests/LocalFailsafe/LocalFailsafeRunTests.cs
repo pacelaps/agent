@@ -27,7 +27,7 @@ public sealed class LocalFailsafeRunTests
         run.CommandDone();
         var yellow = run.Advance(S(1), Green)!;
         Assert.Equal("yellow", yellow.Type);
-        Assert.Contains("race control lost connection", yellow.Params.GetProperty("message").GetString(), StringComparison.Ordinal);
+        Assert.Contains("Race control offline", yellow.Params.GetProperty("message").GetString(), StringComparison.Ordinal);
         run.CommandDone();
 
         // Under caution, not yet at one to go: it waits.

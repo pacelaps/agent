@@ -62,7 +62,7 @@ public static class TrayPresenter
         if (now.LastSelfTest is { } report && !ReferenceEquals(report, before.LastSelfTest))
         {
             notices.Add(report.Passed
-                ? new TrayNotice("Self-test passed", "Ready. The agent joins your session by itself.", false)
+                ? new TrayNotice("Self-test passed", "Ready.", false)
                 : new TrayNotice("Self-test failed", report.Steps.FirstOrDefault(x => !x.Passed) is { } step ? OperatorWords.Step(step) : "See the status window.", true));
         }
         else if (now.State == AgentState.Sleeping && now.Problem is { } problem && problem != before.Problem)
@@ -72,37 +72,37 @@ public static class TrayPresenter
 
         if (now.IsExecutor && !before.IsExecutor)
         {
-            notices.Add(new TrayNotice("You send the commands", $"This agent types race control's commands{(now.SessionName is { } s ? $" for {s}" : "")}.", false));
+            notices.Add(new TrayNotice("You send the commands", "", false));
         }
         else if (!now.IsExecutor && before.IsExecutor && now.State is AgentState.Ready or AgentState.Active)
         {
-            notices.Add(new TrayNotice("Standby", "Another agent sends the commands now.", false));
+            notices.Add(new TrayNotice("Standby", "Another agent sends the commands.", false));
         }
 
         if (before.ServerOnline == true && now.ServerOnline == false)
         {
-            notices.Add(new TrayNotice("Can't reach Race Control", "What happens in the race is sent once it's back.", true));
+            notices.Add(new TrayNotice("Can't reach Race Control", "Race events are sent once it's back.", true));
         }
         else if (before.ServerOnline == false && now.ServerOnline == true)
         {
-            notices.Add(new TrayNotice("Race Control is back", "Sending what happened meanwhile.", false));
+            notices.Add(new TrayNotice("Race Control is back", "Catching up.", false));
         }
 
         if (now.Channels?.Typed == ChannelReadiness.Failed && before.Channels?.Typed != ChannelReadiness.Failed)
         {
-            notices.Add(new TrayNotice("Typing into iRacing failed", "Another agent takes over. Sleep, then Activate to test again.", true));
+            notices.Add(new TrayNotice("Typing into iRacing failed", "Sleep, then Activate to retest.", true));
         }
 
         if (now.LocalFailsafeSince is not null && before.LocalFailsafeSince is null)
         {
-            notices.Add(new TrayNotice("Local failsafe started", $"No Race Control: running {now.LocalFailsafeHeld}. A steward ends it in race control.", true));
+            notices.Add(new TrayNotice("Local failsafe started", $"Running {now.LocalFailsafeHeld}.", true));
         }
 
         return notices;
     }
 
     /// <summary>The menu's update line, or null while there is no newer release.</summary>
-    public static string? UpdateMenuText(UpdateOffer? offer) => offer is null ? null : $"Update available: {offer.Version}...";
+    public static string? UpdateMenuText(UpdateOffer? offer) => offer is null ? null : $"Update {offer.Version} available";
 
     /// <summary>
     /// The notification for a newer release: once per version, and never while the agent is Active or running its
@@ -111,7 +111,7 @@ public static class TrayPresenter
     public static TrayNotice? UpdateNotice(UpdateOffer? offer, string? alreadyShown, AgentStatus now) =>
         offer is null || offer.Version == alreadyShown || now.State is AgentState.Active or AgentState.SelfTest
             ? null
-            : new TrayNotice("Update available", $"PaceLaps Agent {offer.Version} is available. Open the menu to see what's new.", false);
+            : new TrayNotice("Update available", $"Version {offer.Version}. See the menu.", false);
 
     /// <summary>What is wrong right now, if anything: shown red.</summary>
     private static string? Problem(AgentStatus s) => s switch
@@ -120,7 +120,7 @@ public static class TrayPresenter
         { State: AgentState.Ready or AgentState.Active, ServerOnline: false } => "can't reach Race Control",
         { State: AgentState.Ready or AgentState.Active, Channels.Typed: ChannelReadiness.Failed } => "typing into iRacing failed",
         { State: AgentState.Sleeping, Problem: { } p } => p,
-        { SettingsErrors.Count: > 0 } => "the settings file has errors",
+        { SettingsErrors.Count: > 0 } => "settings file errors",
         _ => null,
     };
 }

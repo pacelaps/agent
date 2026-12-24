@@ -111,6 +111,6 @@ public sealed class SelfTestMacroAndAdminTests
         var report = await Run(prompt, new FakeMacroConfig(null));
 
         Assert.Equal(ChannelReadiness.Ready, report.Channels.Macro);
-        Assert.Contains("Do these macro slots contain exactly this text?", prompt.Questions[^1], StringComparison.Ordinal);
+        Assert.Contains("Do these macro slots match exactly?", prompt.Questions[^1], StringComparison.Ordinal);
     }
 }

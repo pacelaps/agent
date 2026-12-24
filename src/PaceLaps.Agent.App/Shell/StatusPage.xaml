@@ -70,7 +70,7 @@
                                 <TextBlock Style="{StaticResource Value}" Margin="8,0,0,0" Text="{Binding Value}"
                                            Foreground="{Binding Check, Converter={StaticResource CheckBrush}, ConverterParameter=text}" />
                             </StackPanel>
-                            <TextBlock Style="{StaticResource Small}" Margin="0,6,0,0" Text="{Binding Detail}" />
+                            <TextBlock Style="{StaticResource Small}" Margin="0,6,0,0" Text="{Binding Detail}" Visibility="{Binding Detail, Converter={StaticResource Shown}}" />
                         </StackPanel>
                     </Border>
                 </DataTemplate>
@@ -89,7 +89,7 @@
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource CardTitle}" Text="Last commands" />
                     <Grid ClipToBounds="True">
-                        <TextBlock Style="{StaticResource Small}" Margin="0,10,0,0" Text="None yet. The commands this agent types show here."
+                        <TextBlock Style="{StaticResource Small}" Margin="0,10,0,0" Text="None yet."
                                    Visibility="{Binding View.Commands, Converter={StaticResource Shown}, ConverterParameter=invert}" />
                         <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding View.Commands}" Focusable="False" VerticalAlignment="Top">
                             <ItemsControl.ItemTemplate>

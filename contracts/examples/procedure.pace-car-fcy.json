@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "pace-car-fcy",
-  "name": "iRacing pace car full course yellow",
-  "description": "The steward calls it. Sets the restart type, then throws iRacing's native caution. iRacing freezes the order, the AI pace car picks up the leader and iRacing runs the restart. Stewards can add pace laps while the caution is out. It runs until the green flag, which withdraws its banner.",
+  "name": "iRacing pace car caution",
+  "description": "iRacing's caution with the pace car, until green.",
   "version": 1,
   "state": "published",
   "phases": [
@@ -20,7 +20,7 @@
           "params": {
             "command": "yellow",
             "args": {
-              "message": "Full course yellow, single file behind pace car"
+              "message": "Caution, single file behind the pace car"
             }
           }
         },

@@ -85,7 +85,7 @@ docker compose exec app node tools/fake-agent.mjs --url=https://racecontrol.pace
 | # | Do | Expect |
 | --- | --- | --- |
 | 19 | Green flag, the race running. Proxy window: `block` (until you type `unblock`). Note the time. | Page: agent lost. |
-| 20 | Wait. | About 30 s after the block: the agent types `!restart single` and `!yellow Full course yellow, single file behind pace car, race control lost connection`. The caution comes. Notification "Local failsafe started", red icon. |
+| 20 | Wait. | About 30 s after the block: the agent types `!restart single` and `!yellow Caution, single file. Race control offline.`. The caution comes. Notification "Local failsafe started", red icon. |
 | 21 | Watch the caution laps. At **one lap to green** each time: | The agent types `!pacelaps +1` and the caution gets one more lap. Count the extensions. Let it extend **at least three times** (more if you can). If an extension does not take, note which one and what iRacing said in the chat. |
 | 22 | Proxy window: `unblock`. | Page: agent connected again, and the red line "agt_... runs the local failsafe since ... UTC: it keeps acting in iRacing until it is released", with Release. The agent keeps extending meanwhile. |
 | 23 | Page: Release, confirm. | "Released, waiting for the agent to stop", then the line goes. The agent types nothing more; the caution ends at its next one lap to green and the race goes green. |

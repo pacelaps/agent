@@ -46,7 +46,7 @@ public sealed class PairingFlow(CredentialStore credentials, ConfigStore config,
                 config.Save(settings with { Server = server });
             }
 
-            return new PairingOutcome(true, $"Paired as {paired.AgentId} with {server}.");
+            return new PairingOutcome(true, $"Paired as {paired.AgentId}.");
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

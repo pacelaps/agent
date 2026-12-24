@@ -49,7 +49,7 @@ public sealed class SelfTestReportTests
             [SelfTestStepResult.Pass, SelfTestStepResult.Pass, SelfTestStepResult.Pass, SelfTestStepResult.Pass, SelfTestStepResult.Pass, SelfTestStepResult.Skipped],
             message.Steps.Select(s => s.Result));
         Assert.Equal(SelfTestStepName.MacroChannel, message.Steps[5].Name);
-        Assert.Equal("macro channel off", message.Steps[5].Detail);
+        Assert.Equal("macros off", message.Steps[5].Detail);
         Assert.All(message.Steps.Take(5), s => Assert.Null(s.Detail));
     }
 
@@ -96,7 +96,7 @@ public sealed class SelfTestReportTests
             Assert.DoesNotContain("Example Operator", json, StringComparison.Ordinal);
         }
 
-        Assert.Equal((SelfTestStepResult.Unverified, "1 slot(s) do not match the sim's saved macros"),
+        Assert.Equal((SelfTestStepResult.Unverified, "1 macro slot(s) don't match"),
             (mismatch.ToContract("agt_01", T).Steps[5].Result, mismatch.ToContract("agt_01", T).Steps[5].Detail));
     }
 

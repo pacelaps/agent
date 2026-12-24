@@ -47,7 +47,7 @@ public static class RenderScreens
             model.Screen = screen;
             if (name == "selftest-running")
             {
-                model.SelfTest.Asking = "Did iRacing show the reply to !help in the chat?";
+                model.SelfTest.Asking = "Did !help get a reply in the chat?";
             }
             foreach (var scale in new[] { 1.0, 1.5 })
             {
@@ -88,9 +88,9 @@ public static class RenderScreens
         var toasts = new System.Windows.Controls.StackPanel { Width = 340 };
         foreach (var (title, text, tone) in new[]
                  {
-                     ("You send the commands", "This agent types race control's commands for Round 4 Race.", PaceLaps.Agent.App.Tray.ToastTone.Good),
-                     ("Can't reach Race Control", "What happens in the race is sent once it's back.", PaceLaps.Agent.App.Tray.ToastTone.Trouble),
-                     ("Update available", "PaceLaps Agent 0.14.0 is available. Open the menu to see what's new.", PaceLaps.Agent.App.Tray.ToastTone.Info),
+                     ("You send the commands", "", PaceLaps.Agent.App.Tray.ToastTone.Good),
+                     ("Can't reach Race Control", "Race events are sent once it's back.", PaceLaps.Agent.App.Tray.ToastTone.Trouble),
+                     ("Update available", "Version 0.14.0. See the menu.", PaceLaps.Agent.App.Tray.ToastTone.Info),
                  })
         {
             var card = PaceLaps.Agent.App.Tray.ToastWindow.Card(title, text, tone);
@@ -107,7 +107,7 @@ public static class RenderScreens
         menu.Menu.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         Save(menu.Menu, menu.Menu.DesiredSize.Width, menu.Menu.DesiredSize.Height, 1.5, Path.Combine(dir, "tray-menu@150.png"));
 
-        var question = new QuestionWindow("Did iRacing show the reply to !help in the chat?", "It lists the admin commands. If nothing appeared, you may not be an admin in this session.");
+        var question = new QuestionWindow("Did !help get a reply in the chat?", "It lists the admin commands. If nothing appeared, you may not be an admin in this session.");
         var content = (FrameworkElement)question.Content;
         question.Content = null;
         content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -170,7 +170,7 @@ public static class RenderScreens
         return
         [
             new("local_3", "pace_laps_add", "!pacelaps +1", CommandOutcome.Sent, "via typed", now.AddSeconds(-20), TimeSpan.FromMilliseconds(163), true),
-            new("local_2", "yellow", "!yellow Full course yellow, race control lost connection", CommandOutcome.Verified, "via typed; caution flag", now.AddSeconds(-94), TimeSpan.FromMilliseconds(170), true),
+            new("local_2", "yellow", "!yellow Caution, single file. Race control offline.", CommandOutcome.Verified, "via typed; caution flag", now.AddSeconds(-94), TimeSpan.FromMilliseconds(170), true),
             new("local_1", "restart", "!restart single", CommandOutcome.Sent, "via typed", now.AddSeconds(-95), TimeSpan.FromMilliseconds(159), true),
             .. Commands().Skip(1),
         ];

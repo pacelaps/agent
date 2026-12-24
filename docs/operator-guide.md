@@ -1,108 +1,97 @@
 PaceLaps Agent: operator guide
 ==============================
 
-The agent runs on an iRacing session admin's PC and types race control's commands into the iRacing chat. While it
-sleeps, it doesn't talk to Race Control.
+The agent runs on a session admin's PC and types race control's commands into iRacing. It doesn't modify iRacing.
 
-How it works: the agent types race control's commands into the iRacing chat, as an admin would. iRacing comes to
-the front only for the self-test and, rarely, to repeat a command that didn't arrive. PaceLaps doesn't modify
-iRacing: the agent reads the session through iRacing's SDK, like overlays do.
+You need Windows 10 or 11 (64-bit), iRacing, session admin rights and a steward account.
 
-You need Windows 10 or 11 (64-bit), iRacing, iRacing session admin rights and a steward account for the league.
+It only connects out, over HTTPS (port 443). No port to open.
 
 
 Install
 -------
 
-1. Unzip the folder anywhere, for example to Documents\PaceLaps.
-2. Start pacelaps-agent.exe. If Windows says "Windows protected your PC", click "More info", then "Run anyway"
-   (the program isn't signed yet). To check the zip: Get-FileHash <zip> -Algorithm SHA256 and compare with the
-   release's .sha256 file.
-3. The first time, its window opens with three steps. Afterwards it lives next to the clock (maybe under the ^
-   arrow); click the icon to open the window again. The icon's badge shows the state:
-     grey   sleeping
-     blue   self-test running
+1. Unzip the folder anywhere.
+2. Start pacelaps-agent.exe. It isn't code-signed yet, so Windows may warn you: click "More info", then "Run anyway".
+   Check the download first: https://pacelaps.com/download ("Check the download").
+3. It sits next to the clock (maybe under the ^ arrow). Click it to open the window. Its badge shows the state:
+     grey   asleep
+     blue   self-test
      amber  ready, no session yet
      green  in a session
      red    a problem: open the window
 
-The agent needs no Windows administrator rights. Only if you start iRacing as administrator, start the agent that
-way too: Windows doesn't let a normal program type into one running as administrator.
+No Windows administrator rights needed. If iRacing runs as administrator, start the agent that way too, or it can't
+type.
 
 
 Pair (once per PC)
 ------------------
 
-1. In the window, "Pair" (or Status, "Pair with Race Control").
-2. The agent shows a code. "Open the pairing page", sign in as a steward and enter the code.
-3. Once a steward approves it, the window says so and shows the status.
+"Pair", open the pairing page, sign in as a steward and enter the code. The window shows when it's approved.
 
 
 In a session
 ------------
 
 1. Join the session in iRacing as an admin.
-2. "Activate" (in the window or the icon's menu). The self-test runs step by step; it types !help and asks, in a
-   window in front of iRacing, whether the reply appeared.
-3. Green: you're in. If this agent sends the commands, a notification says so. You can drive; iRacing only comes to
-   the front for the self-test and the rare retry. Use borderless windowed mode.
-   No chat macro or control on a plain key (letter, digit, #, + or space).
-4. After the session: "Sleep".
+2. "Activate". The self-test types !help and asks, in front of iRacing, whether it got a reply.
+3. Green: you're in. A notification says if this agent sends the commands. You can drive: iRacing comes to the front
+   only for the self-test and the rare retry.
+4. After the race: "Sleep".
 
-The status screen shows what's going on: iRacing, Race Control, typing and the local failsafe, the last commands
-and the last self-test. If the self-test fails, the Self-test screen names the step and why.
+Use borderless windowed mode, and no chat macro or control on a plain key (letter, digit, #, +, ! or space).
 
-Without admin rights (as a spectator), the agent is "view only": it never sends commands, but stewards can play
-incident replays on it.
+If the self-test fails, the Self-test screen names the step and why.
 
-A new league is "verified" the first time an agent of one of its league admins joins the league's session in
-iRacing while its operator is session admin. Until then the agent can't open a league session for it (an AI race
-joins a session you open on the league's page).
+Without admin rights the agent is view only: replays, no commands.
 
-Notifications come as small windows at the bottom right of the screen iRacing is on. They never take the focus
-from the sim; a click opens the agent. In exclusive fullscreen, iRacing hides them.
+A new league is verified when a league admin's agent joins its session as session admin. Until then the agent can't
+open a league session for it.
+
+Notifications show at the bottom right and never take the focus. Exclusive fullscreen hides them.
 
 
 Settings
 --------
 
-In the window, "Settings". Changes apply at the next Activate.
+Changes apply at the next Activate.
 
-- Start with Windows: off by default. It starts asleep.
-- Look for updates: once a day the agent looks on downloads.pacelaps.com for a new version. It sends nothing about you.
-- Type without bringing iRacing to the front: on by default. Turn it off only if commands stop arriving.
-- League id: only for hosted sessions outside a league.
-- Local failsafe: off by default. Turn it on only if your league asks. It also starts when only your own connection
-  is down. A steward ends it in race control.
-- Chat macros: optional. Enter the slot texts exactly as in iRacing.
+- Start with Windows: off by default. Starts asleep.
+- Look for updates: daily, on downloads.pacelaps.com. Sends nothing about you.
+- Type in the background: on by default. Turn it off if commands stop arriving.
+- League id: hosted sessions only.
+- Local failsafe: off by default. Only if your league asks. It also starts when only your connection drops. A steward
+  ends it in race control.
+- Chat macros: optional. Enter the slots exactly as in iRacing.
 
 
 When something is wrong
 -----------------------
 
-- Open the window: the status screen says what's wrong and what to do.
-- The icon's menu, "Open the log folder": send the newest agent-*.log if asked. Logs contain no passwords or tokens.
-- Can't reach Race Control: nothing to do. What happens in the race is sent once it's back.
+- Open the window: it says what's wrong.
+- Can't reach Race Control: nothing to do. Race events are sent once it's back.
+- Asked for a log? "Open the log folder" in the icon's menu, then send the newest agent-*.log. Logs hold no passwords
+  or tokens.
 
-More checks: https://pacelaps.com/docs/race-control/troubleshooting
-Still stuck? Write to support@pacelaps.com.
+More: https://pacelaps.com/docs/race-control/troubleshooting
+Still stuck? support@pacelaps.com
 
 
 Update
 ------
 
-When a new version is out, a notification says so and the icon's menu shows "Update available"; it opens the
-download page with what's new. To update: "Sleep", exit the agent (the icon's menu), replace pacelaps-agent.exe,
-start it again. Pairing and settings stay.
+A notification and the icon's menu show a new version. "Sleep", exit (the icon's menu), replace pacelaps-agent.exe,
+start it. Pairing and settings stay.
 
 
 Remove
 ------
 
-1. Turn off "Start with Windows" in the settings.
+1. Turn off "Start with Windows".
 2. Exit the agent and delete its folder.
-3. To remove pairing, settings and logs, delete %LOCALAPPDATA%\PaceLaps\Agent.
-4. Revoke the agent in race control (Agents).
+3. Delete %LOCALAPPDATA%\PaceLaps\Agent (pairing, settings, logs).
+4. Revoke the agent in Race Control: account menu, "Agents".
 
 
 Licence

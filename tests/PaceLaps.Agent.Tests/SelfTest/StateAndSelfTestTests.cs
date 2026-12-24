@@ -213,7 +213,7 @@ public sealed class SelfTestRunnerTests
 
         var report = await Run(new FakePrompt());
 
-        Assert.Contains("not a steward", report.FirstFailure, StringComparison.Ordinal);
+        Assert.Contains("isn't a steward", report.FirstFailure, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class SelfTestRunnerTests
     {
         var report = await Run(new FakePrompt(false));
 
-        Assert.Contains("plain key", report.FirstFailure, StringComparison.Ordinal);
+        Assert.Contains("a key binding would fire while typing", report.FirstFailure, StringComparison.Ordinal);
         Assert.Equal(ChannelReadiness.Failed, report.Channels.Typed);
         Assert.Equal("", _desktop.Typed);
     }
