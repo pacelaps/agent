@@ -9,7 +9,7 @@ It contains these libraries. Each is used under its own licence; the licence tex
 | Library | Version | Licence | Copyright | Source |
 | --- | --- | --- | --- | --- |
 | IRSDKSharper | 1.3.0 | GPL-3.0 (the LICENSE file) | Marvin Herbold | https://github.com/mherbold/IRSDKSharper |
-| YamlDotNet | 16.3.0 | MIT | Copyright (c) Antoine Aubry and contributors | https://github.com/aaubry/YamlDotNet |
+| YamlDotNet | 18.1.2 | MIT | Copyright (c) Antoine Aubry and contributors | https://github.com/aaubry/YamlDotNet |
 | Serilog | 4.4.0 | Apache-2.0 | Copyright (c) Serilog Contributors | https://github.com/serilog/serilog |
 | Serilog.Extensions.Logging | 10.0.0 | Apache-2.0 | Copyright (c) Microsoft, Serilog Contributors | https://github.com/serilog/serilog-extensions-logging |
 | Serilog.Sinks.File | 7.0.0 | Apache-2.0 | Copyright (c) Serilog Contributors | https://github.com/serilog/serilog-sinks-file |
